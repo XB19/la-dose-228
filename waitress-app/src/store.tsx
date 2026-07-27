@@ -72,10 +72,16 @@ const toRow = (invoice: Invoice): Partial<InvoiceRow> => ({
   paid_at: invoice.paidAt ?? null,
 });
 
+// Carte alignee sur la bache menu du restaurant.
+// Les identifiants existants sont conserves : les anciennes factures
+// enregistrees continuent de referencer le bon plat.
 export const MENU: MenuItem[] = [
-  { id: 'b1', name: 'Pâte de maïs', price: 1000, type: 'base' },
-  { id: 'b2', name: 'Couscous', price: 1000, type: 'base' },
+  // Accompagnements
+  { id: 'b1', name: 'Akoumé', price: 1000, type: 'base' },
   { id: 'b3', name: 'Riz', price: 1000, type: 'base' },
+  { id: 'b4', name: 'Foufou', price: 1000, type: 'base' },
+  { id: 'b2', name: 'Couscous', price: 1000, type: 'base' },
+  // Sauces
   { id: 's1', name: 'Adémè', price: 500, type: 'sauce' },
   { id: 's2', name: 'Fètri', price: 500, type: 'sauce' },
   { id: 's3', name: 'Gboma', price: 500, type: 'sauce' },
@@ -83,9 +89,17 @@ export const MENU: MenuItem[] = [
   { id: 's5', name: 'Kodoro', price: 500, type: 'sauce' },
   { id: 's6', name: 'Aloma', price: 500, type: 'sauce' },
   { id: 's7', name: 'Esrou', price: 500, type: 'sauce' },
+  // Spaghettis
+  { id: 'p3', name: 'Spaghettis', price: 1200, type: 'plat' },
+  { id: 'p4', name: 'Spaghettis blancs', price: 1500, type: 'plat' },
+  { id: 'p5', name: 'Spaghettis bolognaise', price: 2000, type: 'plat' },
+  // Salades
+  { id: 'p2', name: 'Salade classique', price: 1500, type: 'plat' },
+  { id: 'p6', name: 'Salade aux boulettes de bœuf', price: 2000, type: 'plat' },
+  { id: 'p7', name: 'Salade spéciale Dose 228', price: 2500, type: 'plat' },
+  // Grillades — prix absent de la bache, a confirmer
   { id: 'p1', name: 'Grillade mixte', price: 3500, type: 'plat' },
-  { id: 'p2', name: 'Salade composée', price: 1500, type: 'plat' },
-  { id: 'p3', name: 'Spaghetti sauce viande', price: 2000, type: 'plat' },
+  // Boissons — prix absents de la bache, a confirmer
   { id: 'd1', name: 'Boisson locale', price: 500, type: 'boisson' },
   { id: 'd2', name: 'Bière', price: 1000, type: 'boisson' },
 ];

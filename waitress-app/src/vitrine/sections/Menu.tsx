@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATEGORIES, DISHES, type Categorie } from '../data';
+import { DISHES, TUILES, formatPrix, type Categorie } from '../data';
 
 export default function Menu() {
   const [filtre, setFiltre] = useState<Categorie>('Tout');
@@ -14,68 +14,71 @@ export default function Menu() {
           <div className="eyebrow">La carte</div>
           <h2>Ce qu'on prépare tous les jours</h2>
           <p>
-            Photos et disponibilité mises à jour chaque semaine. Un plat épuisé
-            est marqué indisponible plutôt que retiré.
+            Choisissez une catégorie pour filtrer la carte. Tous les prix sont
+            en francs CFA.
           </p>
         </div>
 
-        <div className="menu-tabs">
-          {CATEGORIES.map(cat => (
+        {/* Tuiles de categories : navigation visuelle en un tap */}
+        <div className="cat-tiles">
+          <button
+            className={`cat-tile cat-tile-all${filtre === 'Tout' ? ' active' : ''}`}
+            aria-pressed={filtre === 'Tout'}
+            onClick={() => setFiltre('Tout')}
+          >
+            <span className="cat-tile-label">Tout voir</span>
+          </button>
+
+          {TUILES.map(tuile => (
             <button
-              key={cat}
-              className={`tab${filtre === cat ? ' active' : ''}`}
-              aria-pressed={filtre === cat}
-              onClick={() => setFiltre(cat)}
+              key={tuile.nom}
+              className={`cat-tile${filtre === tuile.nom ? ' active' : ''}`}
+              aria-pressed={filtre === tuile.nom}
+              onClick={() => setFiltre(tuile.nom)}
+              style={
+                tuile.image
+                  ? { backgroundImage: `url('${tuile.image}')` }
+                  : undefined
+              }
             >
-              {cat}
+              <span className="cat-tile-label">{tuile.nom}</span>
             </button>
           ))}
         </div>
 
-        <div className="menu-feature">
-          <div className="menu-photo">
-            <div className="menu-photo-cap">
-              <div className="name">Spaghetti sauce viande</div>
-              <div className="desc">
-                Spaghetti maison, sauce tomate mijotée, viande effilochée.
-              </div>
-              <div className="price">2 000 F</div>
-            </div>
-          </div>
+        <div className="dish-grid">
+          {plats.map(dish => (
+            <article className="dish-card" key={dish.name}>
+              {dish.thumb ? (
+                <div
+                  className="dish-card-photo"
+                  style={{ backgroundImage: `url('${dish.thumb}')` }}
+                  role="img"
+                  aria-label={dish.name}
+                />
+              ) : (
+                <div
+                  className="dish-card-photo dish-card-photo-vide"
+                  aria-hidden="true"
+                />
+              )}
 
-          <div className="menu-list">
-            {plats.length === 0 ? (
-              <div className="dish-row">
-                <span />
-                <div className="dish-main">
-                  <div className="dish-text">
-                    <p>Aucun plat dans cette catégorie pour le moment.</p>
-                  </div>
+              <div className="dish-card-body">
+                <div className="dish-card-top">
+                  <h3>{dish.name}</h3>
+                  <span className="dish-card-price">{formatPrix(dish.price)}</span>
                 </div>
+                {dish.desc && <p>{dish.desc}</p>}
+                {dish.tag && <span className="tag">{dish.tag}</span>}
               </div>
-            ) : (
-              plats.map(dish => (
-                <div className="dish-row" key={dish.name}>
-                  <div className={`bar ${dish.bar}`} />
-                  <div className="dish-main">
-                    {dish.thumb && (
-                      <div
-                        className="thumb"
-                        style={{ backgroundImage: `url('${dish.thumb}')` }}
-                      />
-                    )}
-                    <div className="dish-text">
-                      <h3>{dish.name}</h3>
-                      <p>{dish.desc}</p>
-                      {dish.tag && <span className="tag">{dish.tag}</span>}
-                    </div>
-                  </div>
-                  <div className="price-col">{dish.price}</div>
-                </div>
-              ))
-            )}
-          </div>
+            </article>
+          ))}
         </div>
+
+        <p className="menu-note">
+          Les sauces se servent avec l'accompagnement de votre choix —{' '}
+          <a href="#composer">composez votre plat</a>.
+        </p>
       </div>
     </section>
   );

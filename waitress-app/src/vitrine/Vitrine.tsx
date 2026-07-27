@@ -7,6 +7,7 @@ import Traiteur from './sections/Traiteur';
 import Salle from './sections/Salle';
 import Livraison from './sections/Livraison';
 import Footer from './sections/Footer';
+import BarreMobile from './sections/BarreMobile';
 import { CONTACT } from './data';
 import './vitrine.css';
 
@@ -49,6 +50,8 @@ export default function Vitrine() {
           <path d="M4 5h16v11H8l-4 4V5Z" />
         </svg>
       </a>
+
+      <BarreMobile />
     </div>
   );
 }

@@ -59,7 +59,7 @@ export default function Composer() {
         <div className="composer">
           <div>
             <div className="step-label">
-              <span className="num">1</span> Choisissez votre base
+              <span className="num">1</span> Choisissez votre accompagnement
             </div>
             <div className="chip-row">
               {BASES.map(b => (
@@ -67,12 +67,14 @@ export default function Composer() {
                   key={b.name}
                   className={`chip base${base?.name === b.name ? ' active' : ''}`}
                   aria-pressed={base?.name === b.name}
+                  title={b.hint}
                   onClick={() => {
                     setBase(b);
                     setSent(false);
                   }}
                 >
                   {b.name}
+                  {b.hint && <span className="chip-hint">{b.hint}</span>}
                   <span className="px">{b.price.toLocaleString('fr-FR')}F</span>
                 </button>
               ))}
