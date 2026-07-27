@@ -1,0 +1,229 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useStore, MENU } from '../store';
+import type { MenuItem, OrderItem } from '../store';
+import { ArrowLeft, Plus, Minus, ShoppingBag, X } from 'lucide-react';
+
+export default function Order() {
+  const navigate = useNavigate();
+  const { saveInvoice, currentUser } = useStore();
+  const [table, setTable] = useState('');
+  const [items, setItems] = useState<OrderItem[]>([]);
+  const [showCart, setShowCart] = useState(false);
+  
+  // Base configuration state
+  const [activeBase, setActiveBase] = useState<MenuItem | null>(null);
+  const [selectedSauces, setSelectedSauces] = useState<MenuItem[]>([]);
+  const [showComposer, setShowComposer] = useState(false);
+  const [notes, setNotes] = useState('');
+
+  const bases = MENU.filter(m => m.type === 'base');
+  const sauces = MENU.filter(m => m.type === 'sauce');
+  const plats = MENU.filter(m => m.type === 'plat');
+  const boissons = MENU.filter(m => m.type === 'boisson');
+
+  const addSimpleItem = (item: MenuItem) => {
+    setItems(prev => {
+      const exists = prev.find(i => i.menuItemId === item.id);
+      if (exists) {
+        return prev.map(i => i.menuItemId === item.id ? { ...i, quantity: i.quantity + 1 } : i);
+      }
+      return [...prev, { id: Date.now().toString(), menuItemId: item.id, name: item.name, price: item.price, quantity: 1 }];
+    });
+  };
+
+  const updateQuantity = (id: string, delta: number) => {
+    setItems(prev => prev.map(i => {
+      if (i.id === id) {
+        const newQ = i.quantity + delta;
+        return newQ > 0 ? { ...i, quantity: newQ } : i;
+      }
+      return i;
+    }).filter(i => i.quantity > 0));
+  };
+
+  const handleOpenComposer = (base: MenuItem) => {
+    setActiveBase(base);
+    setSelectedSauces([]);
+    setNotes('');
+    setShowComposer(true);
+  };
+
+  const toggleSauce = (sauce: MenuItem) => {
+    setSelectedSauces(prev => {
+      if (prev.find(s => s.id === sauce.id)) {
+        return prev.filter(s => s.id !== sauce.id);
+      }
+      if (prev.length >= 2) {
+        const newArr = [...prev];
+        newArr.shift();
+        return [...newArr, sauce];
+      }
+      return [...prev, sauce];
+    });
+  };
+
+  const confirmComposed = () => {
+    if (!activeBase) return;
+    const price = activeBase.price + selectedSauces.reduce((sum, s) => sum + s.price, 0);
+    const name = `${activeBase.name} + ${selectedSauces.map(s => s.name).join(' & ')}`;
+    
+    setItems(prev => [...prev, {
+      id: Date.now().toString(),
+      menuItemId: activeBase.id,
+      name,
+      price,
+      quantity: 1,
+      sauces: selectedSauces,
+      notes
+    }]);
+    setShowComposer(false);
+  };
+
+  const total = items.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+
+  const handleSave = async () => {
+    if (!table || items.length === 0) {
+      alert("Veuillez renseigner la table et ajouter au moins un plat.");
+      return;
+    }
+    const inv = {
+      id: crypto.randomUUID(),
+      table,
+      waitress: currentUser || 'Serveuse',
+      items,
+      total,
+      status: 'pending' as const,
+      createdAt: new Date().toISOString()
+    };
+    await saveInvoice(inv);
+    navigate('/service/home');
+  };
+
+  return (
+    <div style={{ paddingBottom: '100px' }} className="animate-fade">
+      <header style={{ padding: '20px 24px', background: 'var(--bg-card)', position: 'sticky', top: 0, zIndex: 10, borderBottom: '1px solid var(--color-creme-fonce)', display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <button onClick={() => navigate('/service/home')} style={{ padding: '8px', marginLeft: '-8px' }}>
+          <ArrowLeft size={24} />
+        </button>
+        <h1 style={{ fontSize: '20px', flex: 1 }}>Nouvelle Commande</h1>
+        <div style={{ position: 'relative' }} onClick={() => setShowCart(true)}>
+          <ShoppingBag size={24} />
+          {items.length > 0 && (
+            <span style={{ position: 'absolute', top: -6, right: -6, background: 'var(--color-rouge)', color: 'white', fontSize: '10px', width: '18px', height: '18px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+              {items.reduce((s,i) => s + i.quantity, 0)}
+            </span>
+          )}
+        </div>
+      </header>
+
+      <div style={{ padding: '24px' }}>
+        <div style={{ marginBottom: '24px' }}>
+          <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, fontSize: '14px', color: 'var(--color-texte-muted)' }}>Numéro de table</label>
+          <input type="text" placeholder="Ex: 04" value={table} onChange={e => setTable(e.target.value)} style={{ fontSize: '18px', fontWeight: 'bold' }} />
+        </div>
+
+        <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Plats simples</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '32px' }}>
+          {plats.map(p => (
+            <div key={p.id} onClick={() => addSimpleItem(p)} className="card" style={{ cursor: 'pointer', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '100px' }}>
+              <div style={{ fontWeight: 600, fontSize: '14px' }}>{p.name}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)', fontSize: '14px', marginTop: '8px' }}>{p.price} F</div>
+            </div>
+          ))}
+        </div>
+
+        <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Composer (Pâte, Riz...)</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '32px' }}>
+          {bases.map(b => (
+            <div key={b.id} onClick={() => handleOpenComposer(b)} className="card" style={{ cursor: 'pointer', padding: '16px', background: 'var(--color-or)', color: 'var(--color-marron-fonce)', border: 'none' }}>
+              <div style={{ fontWeight: 600, fontSize: '14px' }}>{b.name}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '14px', marginTop: '8px' }}>{b.price} F</div>
+            </div>
+          ))}
+        </div>
+
+        <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Boissons</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          {boissons.map(b => (
+            <div key={b.id} onClick={() => addSimpleItem(b)} className="card" style={{ cursor: 'pointer', padding: '16px' }}>
+              <div style={{ fontWeight: 600, fontSize: '14px' }}>{b.name}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)', fontSize: '14px', marginTop: '8px' }}>{b.price} F</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* COMPOSER OVERLAY */}
+      <div className={`bottom-sheet-overlay ${showComposer ? 'open' : ''}`} onClick={() => setShowComposer(false)} />
+      <div className={`bottom-sheet ${showComposer ? 'open' : ''}`} style={{ height: '80vh', display: 'flex', flexDirection: 'column' }}>
+        <div className="flex-between" style={{ marginBottom: '24px' }}>
+          <h2 style={{ fontSize: '20px' }}>Avec quelle sauce ?</h2>
+          <button onClick={() => setShowComposer(false)}><X size={24} /></button>
+        </div>
+        <p style={{ fontSize: '14px', color: 'var(--color-texte-muted)', marginBottom: '16px' }}>Base: {activeBase?.name}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '24px' }}>
+          {sauces.map(s => {
+            const isSel = selectedSauces.find(x => x.id === s.id);
+            return (
+              <button key={s.id} onClick={() => toggleSauce(s)} style={{
+                padding: '10px 16px', borderRadius: '24px', fontSize: '14px', fontWeight: 600,
+                border: `2px solid ${isSel ? 'var(--color-or)' : 'var(--color-creme-fonce)'}`,
+                background: isSel ? 'var(--color-or)' : 'transparent',
+                color: isSel ? 'var(--color-marron-fonce)' : 'var(--color-texte)'
+              }}>
+                {s.name} <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', opacity: 0.8 }}>+{s.price}F</span>
+              </button>
+            )
+          })}
+        </div>
+        <input type="text" placeholder="Observation (ex: sans piment)" value={notes} onChange={e => setNotes(e.target.value)} style={{ marginBottom: '24px' }} />
+        <div style={{ marginTop: 'auto' }}>
+          <button onClick={confirmComposed} disabled={selectedSauces.length === 0} className="btn btn-primary btn-block" style={{ padding: '16px' }}>
+            Ajouter à la commande
+          </button>
+        </div>
+      </div>
+
+      {/* CART OVERLAY */}
+      <div className={`bottom-sheet-overlay ${showCart ? 'open' : ''}`} onClick={() => setShowCart(false)} />
+      <div className={`bottom-sheet ${showCart ? 'open' : ''}`} style={{ height: '85vh', display: 'flex', flexDirection: 'column' }}>
+        <div className="flex-between" style={{ marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--color-creme-fonce)' }}>
+          <h2 style={{ fontSize: '20px' }}>Table {table || '?'}</h2>
+          <button onClick={() => setShowCart(false)}><X size={24} /></button>
+        </div>
+        
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {items.length === 0 ? (
+            <p style={{ textAlign: 'center', color: 'var(--color-texte-muted)', marginTop: '40px' }}>Commande vide</p>
+          ) : (
+            items.map(item => (
+              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600, fontSize: '14px' }}>{item.name}</div>
+                  {item.notes && <div style={{ fontSize: '12px', color: 'var(--color-texte-muted)', fontStyle: 'italic' }}>Note: {item.notes}</div>}
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', color: 'var(--color-or-fonce)', marginTop: '4px' }}>{item.price} F</div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--color-creme)', padding: '4px', borderRadius: 'var(--radius-full)' }}>
+                  <button onClick={() => updateQuantity(item.id, -1)} style={{ padding: '6px', background: 'var(--color-creme-clair)', borderRadius: '50%' }}><Minus size={16} /></button>
+                  <span style={{ fontWeight: 600, width: '20px', textAlign: 'center' }}>{item.quantity}</span>
+                  <button onClick={() => updateQuantity(item.id, 1)} style={{ padding: '6px', background: 'var(--color-creme-clair)', borderRadius: '50%' }}><Plus size={16} /></button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div style={{ paddingTop: '20px', borderTop: '1px dashed var(--color-texte-muted)', marginTop: '16px' }}>
+          <div className="flex-between" style={{ marginBottom: '24px', fontSize: '18px', fontWeight: 700 }}>
+            <span>Total estimé</span>
+            <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)' }}>{total.toLocaleString()} F</span>
+          </div>
+          <button onClick={handleSave} className="btn btn-primary btn-block" style={{ padding: '18px', fontSize: '16px' }}>
+            Mettre en attente
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

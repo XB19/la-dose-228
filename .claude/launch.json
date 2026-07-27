@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "waitress-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "waitress-app"],
+      "port": 5173
+    },
+    {
+      "name": "vitrine",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "vitrine"],
+      "port": 5174
+    }
+  ]
+}

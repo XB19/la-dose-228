@@ -1,0 +1,1281 @@
+:root {
+  --noir: #15100c;
+  --noir-2: #201810;
+  --noir-3: #2b2013;
+  --papier: #f5eddc;
+  --papier-2: #fbf6ea;
+  --braise: #c1401f;
+  --braise-2: #9b3115;
+  --or: #e2a63c;
+  --or-2: #b9812a;
+  --feuille: #5c7a3d;
+  --texte: #241a12;
+  --texte-clair: #f2e8d4;
+  --sourdine: #6e5b45;
+  --sourdine-clair: #c9b291;
+  --ligne: rgba(36, 26, 18, 0.15);
+  --ligne-clair: rgba(242, 232, 212, 0.18);
+  --ombre: 0 18px 44px rgba(21, 16, 12, 0.22);
+}
+
+.vitrine * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+.vitrine {
+  background: var(--papier);
+  color: var(--texte);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.vitrine img, .vitrine svg {
+  display: block;
+  max-width: 100%;
+}
+
+.vitrine a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vitrine ul {
+  list-style: none;
+}
+
+.vitrine button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.vitrine .wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.vitrine h1, .vitrine h2, .vitrine h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  color: var(--texte);
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+.vitrine .eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--braise);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.vitrine .eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.vitrine .mark {
+  position: relative;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.vitrine .mark::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  bottom: 0.06em;
+  height: 0.4em;
+  background: var(--or);
+  opacity: 0.62;
+  z-index: -1;
+  transform: rotate(-1.1deg);
+  border-radius: 3px 9px 4px 10px / 8px 3px 10px 4px;
+}
+
+.vitrine .mark.on-dark::before {
+  opacity: 0.78;
+}
+
+.vitrine .motif-strip {
+  height: 12px;
+  width: 100%;
+  background:
+  linear-gradient(135deg, var(--or) 25%, transparent 25%) 0 0 / 16px 16px,
+  linear-gradient(-135deg, var(--braise) 25%, transparent 25%) 0 0 / 16px 16px,
+  linear-gradient(45deg, var(--feuille) 25%, transparent 25%) 0 0 / 16px 16px,
+  linear-gradient(-45deg, var(--noir-3) 25%, transparent 25%) 0 0 / 16px 16px;
+  background-color: var(--noir);
+}
+
+.vitrine header.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(245, 237, 220, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ligne);
+}
+
+.vitrine .nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.vitrine .logo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--texte);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.vitrine .logo .badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: var(--papier-2);
+  background: var(--braise);
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 3px;
+  transform: rotate(-2deg);
+  display: inline-block;
+}
+
+.vitrine .logo-img {
+  height: 42px;
+  width: auto;
+}
+
+.vitrine .nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sourdine);
+}
+
+.vitrine .nav-links a {
+  position: relative;
+  padding: 4px 0;
+}
+
+.vitrine .nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 2px;
+  background: var(--braise);
+  transition: width 0.25s ease;
+}
+
+.vitrine .nav-links a:hover::after {
+  width: 100%;
+}
+
+.vitrine .nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.vitrine .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vitrine .btn-primary {
+  background: var(--braise);
+  color: var(--papier-2);
+  box-shadow: 0 4px 0 var(--braise-2);
+}
+
+.vitrine .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--braise-2);
+}
+
+.vitrine .btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--braise-2);
+}
+
+.vitrine .btn-ghost {
+  border: 1.5px solid var(--texte);
+  color: var(--texte);
+}
+
+.vitrine .btn-ghost:hover {
+  background: var(--texte);
+  color: var(--papier);
+}
+
+.vitrine .btn-sm {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.vitrine .burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+}
+
+.vitrine .burger span {
+  width: 24px;
+  height: 2px;
+  background: var(--texte);
+}
+
+.vitrine .hero {
+  position: relative;
+  color: var(--texte-clair);
+  overflow: hidden;
+  min-height: 640px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.vitrine .hero-photo {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/plats/grillade.jpg');
+  background-size: cover;
+  background-position: center 62%;
+}
+
+.vitrine .hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+  0deg,
+  rgba(21, 16, 12, 0.94) 8%,
+  rgba(21, 16, 12, 0.62) 42%,
+  rgba(21, 16, 12, 0.28) 68%,
+  rgba(21, 16, 12, 0.42) 100%
+  );
+}
+
+.vitrine .hero-inner {
+  position: relative;
+  z-index: 2;
+  padding: 64px 0 56px;
+  max-width: 640px;
+}
+
+.vitrine .hero h1 {
+  color: var(--texte-clair);
+  font-size: clamp(36px, 4.6vw, 56px);
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.vitrine .hero p.lead {
+  font-size: 17px;
+  color: var(--sourdine-clair);
+  max-width: 460px;
+  margin-bottom: 30px;
+}
+
+.vitrine .hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.vitrine .btn-outline-light {
+  border: 1.5px solid rgba(242, 232, 212, 0.5);
+  color: var(--texte-clair);
+}
+
+.vitrine .btn-outline-light:hover {
+  border-color: var(--texte-clair);
+  background: rgba(242, 232, 212, 0.08);
+}
+
+.vitrine .hero-meta {
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--sourdine-clair);
+}
+
+.vitrine .hero-meta div {
+  padding: 0 22px;
+  border-left: 1px solid var(--ligne-clair);
+}
+
+.vitrine .hero-meta div:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.vitrine .hero-meta strong {
+  color: var(--texte-clair);
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+  font-weight: 600;
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.vitrine section {
+  padding: 92px 0;
+}
+
+.vitrine .section-head {
+  max-width: 600px;
+  margin-bottom: 52px;
+}
+
+.vitrine .section-head h2 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  margin-bottom: 14px;
+}
+
+.vitrine .section-head p {
+  color: var(--sourdine);
+  font-size: 16px;
+}
+
+.vitrine .section-bordered {
+  background: var(--papier-2);
+  border-top: 1px solid var(--ligne);
+  border-bottom: 1px solid var(--ligne);
+}
+
+.vitrine .composer {
+  background: var(--papier-2);
+  border: 1px solid var(--ligne);
+  border-radius: 6px;
+  box-shadow: var(--ombre);
+  padding: 44px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr;
+  gap: 48px;
+}
+
+.vitrine .step-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--braise);
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vitrine .step-label .num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--braise);
+  color: var(--papier-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.vitrine .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.vitrine .chip {
+  padding: 10px 18px;
+  border: 1.5px solid var(--ligne);
+  border-radius: 24px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--sourdine);
+  background: var(--papier);
+  transition: all 0.15s ease;
+}
+
+.vitrine .chip:hover {
+  border-color: var(--or);
+}
+
+.vitrine .chip.active {
+  background: var(--texte);
+  color: var(--or);
+  border-color: var(--texte);
+}
+
+.vitrine .chip.sauce.active {
+  background: var(--feuille);
+  border-color: var(--feuille);
+  color: var(--papier-2);
+}
+
+.vitrine .chip .px {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  opacity: 0.75;
+  margin-left: 6px;
+}
+
+.vitrine .hint {
+  font-size: 13px;
+  color: var(--sourdine);
+  margin-top: -22px;
+  margin-bottom: 30px;
+}
+
+.vitrine .obs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 420px;
+}
+
+.vitrine .obs-field input {
+  border: 1.5px solid var(--ligne);
+  background: var(--papier);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--texte);
+  border-radius: 3px;
+}
+
+.vitrine .obs-field input:focus {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+  border-color: var(--or);
+}
+
+.vitrine .ticket {
+  position: relative;
+  background: var(--papier-2);
+  border: 1px solid var(--ligne);
+  padding: 30px 26px 34px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.vitrine .ticket::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -11px;
+  height: 22px;
+  background:
+  linear-gradient(-45deg, var(--papier) 11px, transparent 0),
+  linear-gradient(45deg, var(--papier) 11px, transparent 0);
+  background-position: left bottom;
+  background-repeat: repeat-x;
+  background-size: 22px 22px;
+}
+
+.vitrine .ticket-head {
+  text-align: center;
+  border-bottom: 1px dashed var(--ligne);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.vitrine .ticket-head .logo {
+  font-size: 15px;
+  justify-content: center;
+}
+
+.vitrine .ticket-head .addr {
+  font-size: 11px;
+  color: var(--sourdine);
+  margin-top: 8px;
+  letter-spacing: 0.03em;
+}
+
+.vitrine .ticket-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  color: var(--texte);
+}
+
+.vitrine .ticket-line.empty {
+  color: var(--sourdine);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.vitrine .ticket-line.note {
+  color: var(--sourdine);
+  font-style: italic;
+}
+
+.vitrine .ticket-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px dashed var(--ligne);
+  margin-top: 14px;
+  padding-top: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--texte);
+}
+
+.vitrine .ticket-total .amt {
+  color: var(--braise);
+}
+
+.vitrine .ticket-foot {
+  margin-top: 20px;
+}
+
+.vitrine .btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+.vitrine .ticket-toast {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--feuille);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.vitrine .ticket-toast svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.vitrine .menu-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 38px;
+}
+
+.vitrine .tab {
+  padding: 9px 20px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1.5px solid var(--ligne);
+  color: var(--sourdine);
+  background: transparent;
+  transition: all 0.15s ease;
+}
+
+.vitrine .tab:hover {
+  border-color: var(--or);
+}
+
+.vitrine .tab.active {
+  background: var(--or);
+  border-color: var(--or);
+  color: var(--texte);
+}
+
+.vitrine .menu-feature {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 0;
+  border: 1px solid var(--ligne);
+}
+
+.vitrine .menu-photo {
+  position: relative;
+  min-height: 520px;
+  background-image: url('/images/plats/spaghetti.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.vitrine .menu-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(21, 16, 12, 0.86) 0%, rgba(21, 16, 12, 0) 42%);
+}
+
+.vitrine .menu-photo-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 26px 28px;
+  color: var(--texte-clair);
+}
+
+.vitrine .menu-photo-cap .name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.vitrine .menu-photo-cap .desc {
+  font-size: 13.5px;
+  color: var(--sourdine-clair);
+  max-width: 320px;
+}
+
+.vitrine .menu-photo-cap .price {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--or);
+  font-weight: 600;
+  margin-top: 10px;
+  display: inline-block;
+  font-size: 15px;
+}
+
+.vitrine .menu-list {
+  background: var(--papier-2);
+  padding: 10px 0;
+}
+
+.vitrine .dish-row {
+  display: grid;
+  grid-template-columns: 4px 1fr auto;
+  align-items: start;
+  gap: 20px;
+  padding: 22px 32px;
+  border-bottom: 1px dashed var(--ligne);
+}
+
+.vitrine .dish-row:last-child {
+  border-bottom: none;
+}
+
+.vitrine .dish-row .bar {
+  align-self: stretch;
+  border-radius: 2px;
+}
+
+.vitrine .bar.grill {
+  background: var(--braise);
+}
+
+.vitrine .bar.pate {
+  background: var(--or);
+}
+
+.vitrine .bar.salade {
+  background: var(--feuille);
+}
+
+.vitrine .bar.sauce {
+  background: var(--feuille);
+}
+
+.vitrine .bar.boisson {
+  background: var(--sourdine);
+}
+
+.vitrine .dish-row .thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  margin-top: 2px;
+}
+
+.vitrine .dish-main {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.vitrine .dish-text h3 {
+  font-size: 17.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.vitrine .dish-text p {
+  font-size: 13.5px;
+  color: var(--sourdine);
+  max-width: 340px;
+}
+
+.vitrine .dish-row .tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(92, 122, 61, 0.14);
+  color: var(--feuille);
+  letter-spacing: 0.04em;
+  margin-top: 8px;
+  display: inline-block;
+}
+
+.vitrine .price-col {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  color: var(--braise);
+  font-size: 15px;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.vitrine .weekend {
+  position: relative;
+  color: var(--texte-clair);
+  overflow: hidden;
+}
+
+.vitrine .weekend-photo {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/weekend/arachide.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.vitrine .weekend-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(21, 16, 12, 0.95) 32%, rgba(21, 16, 12, 0.82) 100%);
+}
+
+.vitrine .weekend .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.vitrine .weekend .section-head h2 {
+  color: var(--texte-clair);
+}
+
+.vitrine .weekend .section-head p {
+  color: var(--sourdine-clair);
+}
+
+.vitrine .weekend-badge {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--or);
+  border: 1px solid rgba(226, 166, 60, 0.5);
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+
+.vitrine .weekend-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--ligne-clair);
+  border: 1px solid var(--ligne-clair);
+  position: relative;
+  z-index: 2;
+}
+
+.vitrine .we-card {
+  background: rgba(21, 16, 12, 0.55);
+  border-top: 2px solid var(--or);
+  overflow: hidden;
+}
+
+.vitrine .we-card-photo {
+  height: 150px;
+  background-size: cover;
+  background-position: center;
+}
+
+.vitrine .we-card-body {
+  padding: 22px 20px 26px;
+}
+
+.vitrine .we-card h3 {
+  color: var(--texte-clair);
+  font-size: 18px;
+  margin-bottom: 8px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.vitrine .we-card p {
+  font-size: 13px;
+  color: var(--sourdine-clair);
+}
+
+.vitrine .traiteur {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.vitrine .traiteur-info h2 {
+  margin-bottom: 16px;
+}
+
+.vitrine .traiteur-info p {
+  color: var(--sourdine);
+  margin-bottom: 26px;
+  max-width: 420px;
+}
+
+.vitrine .steps-mini {
+  border-left: 2px solid var(--ligne);
+  padding-left: 20px;
+  display: grid;
+  gap: 18px;
+}
+
+.vitrine .steps-mini li {
+  list-style: none;
+  position: relative;
+  font-size: 14px;
+  color: var(--sourdine);
+}
+
+.vitrine .steps-mini li::before {
+  content: '';
+  position: absolute;
+  left: -25px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--or);
+}
+
+.vitrine .steps-mini strong {
+  display: block;
+  color: var(--texte);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.vitrine .form-card {
+  background: var(--papier-2);
+  border: 1px solid var(--ligne);
+  padding: 38px;
+  box-shadow: var(--ombre);
+  border-radius: 4px;
+}
+
+.vitrine .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.vitrine .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vitrine .field.full {
+  grid-column: 1 / -1;
+}
+
+.vitrine .field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sourdine);
+  letter-spacing: 0.02em;
+}
+
+.vitrine .field input, .vitrine .field select, .vitrine .field textarea {
+  border: 1.5px solid var(--ligne);
+  background: var(--papier);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--texte);
+  border-radius: 3px;
+  width: 100%;
+}
+
+.vitrine .field input:focus, .vitrine .field select:focus, .vitrine .field textarea:focus {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+  border-color: var(--or);
+}
+
+.vitrine .field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.vitrine .salle {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.vitrine .qr-mock {
+  background: var(--noir);
+  padding: 40px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.vitrine .qr-box {
+  width: 180px;
+  height: 180px;
+  background: var(--papier);
+  padding: 14px;
+  border-radius: 4px;
+}
+
+.vitrine .qr-box svg {
+  width: 100%;
+  height: 100%;
+}
+
+.vitrine .qr-mock .table-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--or);
+  text-transform: uppercase;
+}
+
+.vitrine .salle-list {
+  display: grid;
+  gap: 22px;
+}
+
+.vitrine .salle-item {
+  display: flex;
+  gap: 18px;
+}
+
+.vitrine .salle-item .idx {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--braise);
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+  width: 26px;
+}
+
+.vitrine .salle-item h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.vitrine .salle-item p {
+  font-size: 14px;
+  color: var(--sourdine);
+}
+
+.vitrine .livraison {
+  background: var(--papier-2);
+  border-top: 1px solid var(--ligne);
+  border-bottom: 1px solid var(--ligne);
+}
+
+.vitrine .liv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--ligne);
+  border: 1px solid var(--ligne);
+}
+
+.vitrine .liv-card {
+  background: var(--papier-2);
+  padding: 34px 28px;
+}
+
+.vitrine .liv-card .icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  color: var(--braise);
+}
+
+.vitrine .liv-card .icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+}
+
+.vitrine .liv-card h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.vitrine .liv-card p {
+  font-size: 13.5px;
+  color: var(--sourdine);
+}
+
+.vitrine .pay-badges {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.vitrine .pay-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--ligne);
+  color: var(--sourdine);
+}
+
+.vitrine footer {
+  background: var(--noir);
+  color: var(--sourdine-clair);
+  padding: 70px 0 30px;
+}
+
+.vitrine .foot-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 44px;
+  margin-bottom: 56px;
+}
+
+.vitrine .foot-brand .logo {
+  color: var(--texte-clair);
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.vitrine .foot-logo {
+  height: 64px;
+  width: auto;
+  margin-bottom: 16px;
+}
+
+.vitrine .foot-brand p {
+  font-size: 13.5px;
+  max-width: 280px;
+  line-height: 1.75;
+}
+
+.vitrine footer h4 {
+  color: var(--texte-clair);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.vitrine footer ul {
+  display: grid;
+  gap: 11px;
+  font-size: 14px;
+}
+
+.vitrine footer ul a:hover {
+  color: var(--or);
+}
+
+.vitrine .foot-bottom {
+  border-top: 1px solid var(--ligne-clair);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--sourdine);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vitrine .wa-float {
+  position: fixed;
+  bottom: 26px;
+  right: 26px;
+  z-index: 60;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--feuille);
+  color: var(--papier-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(21, 16, 12, 0.35);
+}
+
+.vitrine .wa-float svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 960px) {
+  .vitrine .composer {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .menu-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .menu-photo {
+    min-height: 280px;
+  }
+
+  .vitrine .weekend-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .vitrine .traiteur {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .salle {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vitrine .liv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .vitrine .nav-links {
+    display: none;
+  }
+
+  .vitrine .nav-links.open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--papier-2);
+    border-bottom: 1px solid var(--ligne);
+    padding: 8px 28px 16px;
+  }
+
+  .vitrine .nav-links.open a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .vitrine .burger {
+    display: flex;
+  }
+
+  .vitrine .weekend-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine .foot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vitrine section {
+    padding: 64px 0;
+  }
+
+  .vitrine .composer {
+    padding: 26px;
+  }
+
+  .vitrine .dish-row {
+    grid-template-columns: 4px 1fr;
+  }
+
+  .vitrine .price-col {
+    grid-column: 2;
+    padding-top: 0;
+  }
+
+  .vitrine .hero {
+    min-height: 560px;
+  }
+}
+
+.vitrine :focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+
+.vitrine .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

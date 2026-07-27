@@ -1,0 +1,251 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Charte graphique La Dose 228 */
+  --color-marron: #3B1408;
+  --color-marron-fonce: #230B04;
+  --color-marron-clair: #642611;
+  
+  --color-or: #D9932A;
+  --color-or-fonce: #BC7C1C;
+  --color-or-clair: #EDB356;
+  
+  --color-creme: #FBF3E3;
+  --color-creme-fonce: #F3E7CF;
+  --color-creme-clair: #FFFFFF;
+
+  --color-rouge: #E03131;
+  --color-vert: #2F9E44;
+  
+  --color-texte: #2C1A14;
+  --color-texte-muted: #7E6C66;
+  --color-texte-inverse: #FBF3E3;
+
+  --bg-app: var(--color-creme);
+  --bg-card: var(--color-creme-clair);
+  
+  /* Shadows for depth */
+  --shadow-sm: 0 2px 4px rgba(59, 20, 8, 0.05);
+  --shadow-md: 0 4px 12px rgba(59, 20, 8, 0.08);
+  --shadow-lg: 0 12px 24px rgba(59, 20, 8, 0.12);
+  --shadow-up: 0 -4px 12px rgba(59, 20, 8, 0.08);
+  
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Font Families */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-app);
+  color: var(--color-texte);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* La mise en page colonne ne concerne que l'espace serveuses : le vitrine
+   est une page longue en flux normal. */
+.serveuse {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-marron);
+}
+
+/* Utilities */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  padding: 14px 24px;
+  border-radius: var(--radius-full);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background-color: var(--color-or);
+  color: var(--color-marron-fonce);
+  box-shadow: 0 4px 12px rgba(217, 147, 42, 0.3);
+}
+
+.btn-primary:active {
+  background-color: var(--color-or-fonce);
+}
+
+.btn-marron {
+  background-color: var(--color-marron);
+  color: var(--color-texte-inverse);
+  box-shadow: 0 4px 12px rgba(59, 20, 8, 0.2);
+}
+
+.btn-marron:active {
+  background-color: var(--color-marron-fonce);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-marron);
+  border: 2px solid var(--color-marron);
+}
+
+.btn-outline:active {
+  background-color: rgba(59, 20, 8, 0.05);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(59, 20, 8, 0.03);
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Form inputs */
+input, textarea, select {
+  font-family: inherit;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-creme-fonce);
+  background: var(--color-creme-clair);
+  font-size: 16px;
+  color: var(--color-texte);
+  transition: border-color 0.2s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--color-or);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-pending {
+  background-color: rgba(217, 147, 42, 0.15);
+  color: var(--color-or-fonce);
+}
+
+.badge-paid {
+  background-color: rgba(47, 158, 68, 0.15);
+  color: var(--color-vert);
+}
+
+/* Bottom Sheet / Modals */
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow-up);
+  z-index: 100;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bottom-sheet.open {
+  transform: translateY(0);
+}
+
+.bottom-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 11, 4, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 99;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.bottom-sheet-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
