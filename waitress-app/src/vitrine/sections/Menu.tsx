@@ -66,9 +66,25 @@ export default function Menu() {
               <div className="dish-card-body">
                 <div className="dish-card-top">
                   <h3>{dish.name}</h3>
-                  <span className="dish-card-price">{formatPrix(dish.price)}</span>
+                  {dish.price !== undefined && (
+                    <span className="dish-card-price">{formatPrix(dish.price)}</span>
+                  )}
                 </div>
+
                 {dish.desc && <p>{dish.desc}</p>}
+
+                {dish.variantes && (
+                  <ul className="dish-variantes">
+                    {dish.variantes.map(v => (
+                      <li key={v.name}>
+                        <span>{v.name}</span>
+                        <span className="dish-variante-dots" />
+                        <span className="dish-card-price">{formatPrix(v.price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 {dish.tag && <span className="tag">{dish.tag}</span>}
               </div>
             </article>

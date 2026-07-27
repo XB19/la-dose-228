@@ -57,58 +57,50 @@ export const TUILES: CategorieTuile[] = [
   { nom: 'Boissons' },
 ];
 
+/** Declinaison d'un plat : meme photo, prix differents. */
+export interface Variante {
+  name: string;
+  price: number;
+}
+
 export interface Dish {
   name: string;
   desc?: string;
-  /** Nombre en FCFA, ou libelle libre quand le prix depend du choix. */
-  price: number | string;
+  /**
+   * Nombre en FCFA, ou libelle libre quand le prix depend du choix.
+   * Absent lorsque le plat se decline en `variantes`.
+   */
+  price?: number | string;
+  variantes?: Variante[];
   categorie: Exclude<Categorie, 'Tout'>;
   thumb?: string;
   tag?: string;
 }
 
 export const DISHES: Dish[] = [
-  // --- Spaghettis ---
+  // --- Spaghettis : une seule photo, trois declinaisons ---
   {
     name: 'Spaghettis',
-    price: 1200,
-    categorie: 'Spaghettis',
-    thumb: '/images/plats/spaghetti.jpg',
-  },
-  {
-    name: 'Spaghettis blancs',
-    price: 1500,
-    categorie: 'Spaghettis',
-    thumb: '/images/plats/spaghetti.jpg',
-  },
-  {
-    name: 'Spaghettis bolognaise',
-    desc: 'Sauce tomate mijotée à la viande.',
-    price: 2000,
     categorie: 'Spaghettis',
     thumb: '/images/plats/spaghetti.jpg',
     tag: 'populaire',
+    variantes: [
+      { name: 'Nature', price: 1200 },
+      { name: 'Blancs', price: 1500 },
+      { name: 'Bolognaise', price: 2000 },
+    ],
   },
 
-  // --- Salades ---
+  // --- Salades : une seule photo, trois declinaisons ---
   {
-    name: 'Salade classique',
-    price: 1500,
+    name: 'Salades',
     categorie: 'Salades',
     thumb: '/images/plats/salade.jpg',
-  },
-  {
-    name: 'Salade aux boulettes de bœuf',
-    price: 2000,
-    categorie: 'Salades',
-    thumb: '/images/plats/salade.jpg',
-  },
-  {
-    name: 'Salade spéciale Dose 228',
-    price: 2500,
-    categorie: 'Salades',
-    thumb: '/images/plats/salade.jpg',
-    tag: 'spécialité',
+    variantes: [
+      { name: 'Classique', price: 1500 },
+      { name: 'Aux boulettes de bœuf', price: 2000 },
+      { name: 'Spéciale Dose 228', price: 2500 },
+    ],
   },
 
   // --- Sauces, servies avec l'accompagnement au choix ---
