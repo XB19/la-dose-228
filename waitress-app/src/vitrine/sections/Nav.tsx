@@ -14,8 +14,10 @@ export default function Nav() {
   return (
     <header className="nav">
       <div className="nav-inner">
-        <a className="logo" href="#top">
-          la dose <span className="badge">228</span>
+        {/* Le logo a le texte en blanc : il lui faut un fond sombre pour rester
+            lisible sur la barre claire. */}
+        <a className="logo-pastille" href="#top" aria-label="La Dose 228 — accueil">
+          <img src="/images/logo/logo-nav.png" alt="La Dose 228" />
         </a>
 
         <nav className={`nav-links${open ? ' open' : ''}`}>

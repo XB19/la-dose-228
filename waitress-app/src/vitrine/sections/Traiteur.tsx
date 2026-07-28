@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CONTACT } from '../data';
+import { supabase } from '../../lib/supabaseClient';
 
 const TYPES = ['Anniversaire', 'Baptême', 'Mariage', 'Entreprise', 'Autre'];
 
@@ -9,17 +10,51 @@ export default function Traiteur() {
   const [date, setDate] = useState('');
   const [tel, setTel] = useState('');
   const [plats, setPlats] = useState('');
+  const [enCours, setEnCours] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
-  // Pas de backend : la demande part sur WhatsApp, pré-remplie.
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (enCours) return;
+
+    if (!tel.trim()) {
+      setErreur("Merci d'indiquer un numéro pour qu'on puisse vous répondre.");
+      return;
+    }
+
+    setEnCours(true);
+    setErreur(null);
+
+    // On enregistre la demande AVANT d'ouvrir WhatsApp : si le client
+    // renonce a envoyer le message, le restaurant garde quand meme la trace.
+    const { error } = await supabase.from('quote_requests').insert({
+      event_type: type,
+      guests: personnes ? Number(personnes) : null,
+      event_date: date || null,
+      phone: tel.trim(),
+      dishes: plats.trim() || null,
+    });
+
+    setEnCours(false);
+
+    if (error) {
+      console.error('Enregistrement de la demande impossible:', error);
+      setErreur(
+        `Enregistrement impossible. Vous pouvez nous joindre directement au ${CONTACT.phone}.`
+      );
+      return;
+    }
+
+    setEnvoye(true);
+
     const lignes = [
       'Bonjour, je souhaite un devis traiteur :',
       `Type d'événement : ${type}`,
       personnes && `Nombre de personnes : ${personnes}`,
       date && `Date souhaitée : ${date}`,
-      tel && `Téléphone : ${tel}`,
-      plats && `Plats souhaités : ${plats}`,
+      `Téléphone : ${tel.trim()}`,
+      plats.trim() && `Plats souhaités : ${plats.trim()}`,
     ].filter(Boolean);
 
     window.open(
@@ -36,15 +71,14 @@ export default function Traiteur() {
           <div className="eyebrow">Événements</div>
           <h2>Un anniversaire, un baptême, un événement d'entreprise ?</h2>
           <p>
-            Décrivez votre événement, on vous envoie un devis détaillé sur
-            WhatsApp — à consulter et télécharger en PDF à tout moment.
+            Décrivez votre événement, on vous recontacte avec un devis détaillé.
           </p>
           <ul className="steps-mini">
             <li>
               <strong>1. Demande</strong>Vous remplissez le formulaire ci-contre.
             </li>
             <li>
-              <strong>2. Devis</strong>Reçu par WhatsApp, sous forme de PDF.
+              <strong>2. Devis</strong>On vous répond par WhatsApp ou par téléphone.
             </li>
             <li>
               <strong>3. Confirmation</strong>Vous validez par échange direct.
@@ -71,6 +105,7 @@ export default function Traiteur() {
                 id="personnes"
                 type="number"
                 min="1"
+                max="10000"
                 placeholder="ex : 40"
                 value={personnes}
                 onChange={e => setPersonnes(e.target.value)}
@@ -89,10 +124,11 @@ export default function Traiteur() {
               />
             </div>
             <div className="field">
-              <label htmlFor="tel">Téléphone</label>
+              <label htmlFor="tel">Téléphone *</label>
               <input
                 id="tel"
                 type="tel"
+                required
                 placeholder="+228 .."
                 value={tel}
                 onChange={e => setTel(e.target.value)}
@@ -112,8 +148,20 @@ export default function Traiteur() {
             </div>
           </div>
 
-          <button className="btn btn-primary btn-block" type="submit">
-            Demander un devis
+          {erreur && (
+            <p className="form-erreur" role="alert">
+              {erreur}
+            </p>
+          )}
+
+          {envoye && (
+            <p className="form-succes" role="status">
+              Demande bien reçue — on vous recontacte au {tel.trim()}.
+            </p>
+          )}
+
+          <button className="btn btn-primary btn-block" type="submit" disabled={enCours}>
+            {enCours ? 'Envoi…' : 'Demander un devis'}
           </button>
         </form>
       </div>

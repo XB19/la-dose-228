@@ -1580,3 +1580,63 @@ html {
   min-width: 14px;
   transform: translateY(-3px);
 }
+
+/* Logo de la barre de navigation.
+   Le fichier a le mot « dose » en blanc : sans fond sombre, il disparait
+   sur le papier clair de la barre. */
+.vitrine .logo-pastille {
+  display: inline-flex;
+  align-items: center;
+  background: var(--noir);
+  border-radius: 6px;
+  padding: 8px 14px;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.vitrine .logo-pastille:hover {
+  transform: translateY(-1px);
+}
+
+.vitrine .logo-pastille img {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .vitrine .logo-pastille {
+    padding: 7px 11px;
+  }
+
+  .vitrine .logo-pastille img {
+    height: 21px;
+  }
+}
+
+/* Retours du formulaire de devis */
+.vitrine .form-erreur,
+.vitrine .form-succes {
+  font-size: 13.5px;
+  padding: 11px 14px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.vitrine .form-erreur {
+  background: rgba(193, 64, 31, 0.1);
+  border: 1px solid rgba(193, 64, 31, 0.35);
+  color: var(--braise-2);
+}
+
+.vitrine .form-succes {
+  background: rgba(92, 122, 61, 0.12);
+  border: 1px solid rgba(92, 122, 61, 0.4);
+  color: var(--feuille);
+  font-weight: 600;
+}
+
+.vitrine .btn[disabled] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
