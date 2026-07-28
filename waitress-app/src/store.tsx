@@ -104,12 +104,22 @@ export const MENU: MenuItem[] = [
   { id: 'd2', name: 'Bière', price: 1000, type: 'boisson' },
 ];
 
+export type Role = 'serveuse' | 'patron';
+
+export interface Profil {
+  id: string;
+  name: string;
+  role: Role;
+}
+
 interface StoreContextType {
   invoices: Invoice[];
   loading: boolean;
+  /** Profil connecte, null si personne. `undefined` tant qu'on verifie. */
+  profil: Profil | null | undefined;
   currentUser: string | null;
-  login: (pin: string) => Promise<boolean>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<string | null>;
+  logout: () => Promise<void>;
   saveInvoice: (invoice: Invoice) => Promise<void>;
   payInvoice: (id: string, method: 'Espèces' | 'Tmoney' | 'Flooz', txId?: string) => Promise<void>;
 }
@@ -119,13 +129,56 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [profil, setProfil] = useState<Profil | null | undefined>(undefined);
 
-  const [currentUser, setCurrentUser] = useState<string | null>(() => {
-    return localStorage.getItem('dose228_user');
-  });
-
+  // Session Supabase : elle persiste entre les visites, une serveuse ne se
+  // reconnecte donc pas a chaque service.
   useEffect(() => {
     let active = true;
+
+    // Reliquat de l'ancienne authentification par PIN : plus lu par personne,
+    // on l'efface pour ne pas laisser un nom d'utilisateur trainer sur l'appareil.
+    localStorage.removeItem('dose228_user');
+    localStorage.removeItem('dose228_invoices');
+
+    const chargerProfil = async (userId: string | undefined) => {
+      if (!userId) {
+        if (active) setProfil(null);
+        return;
+      }
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, name, role')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (active) setProfil((data as Profil | null) ?? null);
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      chargerProfil(data.session?.user.id);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      chargerProfil(session?.user.id);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Les factures ne sont lisibles qu'une fois authentifie.
+    if (!profil) {
+      setInvoices([]);
+      setLoading(profil === undefined);
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
 
     const loadInvoices = async () => {
       const { data, error } = await supabase
@@ -169,26 +222,39 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [profil]);
 
-  const login = async (pin: string) => {
-    const { data, error } = await supabase
-      .from('waitresses')
-      .select('name')
-      .eq('pin', pin)
-      .eq('active', true)
+  /** Renvoie null si la connexion reussit, sinon un message d'erreur. */
+  const login = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error) {
+      return error.message === 'Invalid login credentials'
+        ? 'Identifiants incorrects.'
+        : "Connexion impossible. Vérifiez votre connexion Internet.";
+    }
+
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('id, name, role')
+      .eq('id', data.user.id)
       .maybeSingle();
 
-    if (error || !data) return false;
+    if (!prof) {
+      await supabase.auth.signOut();
+      return "Ce compte n'a pas encore de profil. Contactez le patron.";
+    }
 
-    setCurrentUser(data.name);
-    localStorage.setItem('dose228_user', data.name);
-    return true;
+    setProfil(prof as Profil);
+    return null;
   };
 
-  const logout = () => {
-    setCurrentUser(null);
-    localStorage.removeItem('dose228_user');
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setProfil(null);
   };
 
   const saveInvoice = async (invoice: Invoice) => {
@@ -202,7 +268,10 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       return [invoice, ...prev];
     });
 
-    const { error } = await supabase.from('invoices').upsert(toRow(invoice));
+    const { error } = await supabase
+      .from('invoices')
+      .upsert({ ...toRow(invoice), waitress_id: profil?.id ?? null });
+
     if (error) {
       console.error('Erreur lors de l\'enregistrement de la commande:', error);
     }
@@ -234,7 +303,18 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <StoreContext.Provider value={{ invoices, loading, currentUser, login, logout, saveInvoice, payInvoice }}>
+    <StoreContext.Provider
+      value={{
+        invoices,
+        loading,
+        profil,
+        currentUser: profil?.name ?? null,
+        login,
+        logout,
+        saveInvoice,
+        payInvoice,
+      }}
+    >
       {children}
     </StoreContext.Provider>
   );

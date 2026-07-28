@@ -249,3 +249,12 @@ input:focus, textarea:focus, select:focus {
   opacity: 1;
   pointer-events: auto;
 }
+
+/* Indicateur de chargement des boutons */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}

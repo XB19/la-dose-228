@@ -10,8 +10,8 @@ export default function Home() {
   const pendingInvoices = invoices.filter(inv => inv.status === 'pending');
   const paidInvoices = invoices.filter(inv => inv.status === 'paid');
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/service');
   };
 

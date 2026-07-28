@@ -1,86 +1,151 @@
 import { useState } from 'react';
 import { useStore } from '../store';
-import { Lock } from 'lucide-react';
+import { Lock, Loader2 } from 'lucide-react';
 
 export default function Login() {
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
   const { login } = useStore();
 
-  const handleKeyPress = (num: string) => {
-    if (pin.length < 4) {
-      setPin(prev => prev + num);
-      setError(false);
-    }
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password || enCours) return;
 
-  const handleBackspace = () => {
-    setPin(prev => prev.slice(0, -1));
-  };
+    setEnCours(true);
+    setErreur(null);
+    const message = await login(email, password);
+    setEnCours(false);
 
-  const handleSubmit = async () => {
-    if (pin.length === 4) {
-      const success = await login(pin);
-      if (!success) {
-        setError(true);
-        setPin('');
-      }
+    if (message) {
+      setErreur(message);
+      setPassword('');
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: '32px 24px', alignItems: 'center', justifyContent: 'center' }} className="animate-fade">
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100vh',
+        padding: '32px 24px',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+      className="animate-fade"
+    >
       <div style={{ marginBottom: '40px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>la dose <span style={{ fontSize: '16px', background: 'var(--color-marron)', color: 'var(--color-creme)', padding: '4px 8px', borderRadius: '4px', verticalAlign: 'middle', transform: 'rotate(-2deg)', display: 'inline-block' }}>228</span></h1>
-        <p style={{ color: 'var(--color-texte-muted)' }}>Service en salle</p>
+        <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>
+          la dose{' '}
+          <span
+            style={{
+              fontSize: '16px',
+              background: 'var(--color-marron)',
+              color: 'var(--color-creme)',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              verticalAlign: 'middle',
+              transform: 'rotate(-2deg)',
+              display: 'inline-block',
+            }}
+          >
+            228
+          </span>
+        </h1>
+        <p style={{ color: 'var(--color-texte-muted)' }}>Espace service</p>
       </div>
 
-      <div className="card" style={{ width: '100%', maxWidth: '360px', padding: '32px' }}>
+      <form
+        className="card"
+        onSubmit={handleSubmit}
+        style={{ width: '100%', maxWidth: '360px', padding: '32px' }}
+      >
         <div className="flex-center" style={{ marginBottom: '24px' }}>
           <div style={{ background: 'var(--color-creme)', padding: '16px', borderRadius: '50%' }}>
             <Lock size={32} color="var(--color-marron)" />
           </div>
         </div>
-        
-        <h2 style={{ textAlign: 'center', marginBottom: '8px', fontSize: '20px' }}>Code PIN</h2>
-        <p style={{ textAlign: 'center', color: 'var(--color-texte-muted)', marginBottom: '32px', fontSize: '14px' }}>
-          Saisissez votre code d'accès
+
+        <h2 style={{ textAlign: 'center', marginBottom: '8px', fontSize: '20px' }}>
+          Connexion
+        </h2>
+        <p
+          style={{
+            textAlign: 'center',
+            color: 'var(--color-texte-muted)',
+            marginBottom: '28px',
+            fontSize: '14px',
+          }}
+        >
+          Une seule fois par appareil : la session reste ouverte.
         </p>
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginBottom: '32px' }}>
-          {[...Array(4)].map((_, i) => (
-            <div key={i} style={{
-              width: '16px', height: '16px', borderRadius: '50%',
-              background: i < pin.length ? 'var(--color-marron)' : 'var(--color-creme-fonce)',
-              transition: 'background 0.2s'
-            }} />
-          ))}
-        </div>
+        <label
+          htmlFor="email"
+          style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px' }}
+        >
+          Adresse e-mail
+        </label>
+        <input
+          id="email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          placeholder="ama@ladose228.tg"
+          style={{ marginBottom: '16px' }}
+          required
+        />
 
-        {error && (
-          <p style={{ color: 'var(--color-rouge)', textAlign: 'center', marginBottom: '16px', fontSize: '14px' }}>
-            Code incorrect. Veuillez réessayer. (Indice: 1234)
+        <label
+          htmlFor="password"
+          style={{ display: 'block', marginBottom: '6px', fontWeight: 600, fontSize: '13px' }}
+        >
+          Mot de passe
+        </label>
+        <input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          placeholder="••••••••"
+          style={{ marginBottom: '20px' }}
+          required
+        />
+
+        {erreur && (
+          <p
+            role="alert"
+            style={{
+              color: 'var(--color-rouge)',
+              textAlign: 'center',
+              marginBottom: '16px',
+              fontSize: '14px',
+            }}
+          >
+            {erreur}
           </p>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
-            <button key={num} onClick={() => handleKeyPress(num.toString())} 
-              style={{ padding: '16px', fontSize: '24px', fontWeight: '600', borderRadius: 'var(--radius-md)', background: 'var(--color-creme)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}>
-              {num}
-            </button>
-          ))}
-          <button onClick={handleBackspace} style={{ padding: '16px', fontSize: '18px', fontWeight: '600', borderRadius: 'var(--radius-md)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-            ⌫
-          </button>
-          <button onClick={() => handleKeyPress('0')} style={{ padding: '16px', fontSize: '24px', fontWeight: '600', borderRadius: 'var(--radius-md)', background: 'var(--color-creme)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}>
-            0
-          </button>
-          <button onClick={handleSubmit} style={{ padding: '16px', fontSize: '18px', fontWeight: '600', borderRadius: 'var(--radius-md)', background: 'var(--color-or)', color: 'var(--color-marron)', border: 'none', cursor: 'pointer' }}>
-            OK
-          </button>
-        </div>
-      </div>
+        <button
+          type="submit"
+          className="btn btn-primary btn-block"
+          disabled={enCours}
+          style={{ padding: '16px', opacity: enCours ? 0.7 : 1 }}
+        >
+          {enCours ? (
+            <>
+              <Loader2 size={20} className="spin" /> Connexion...
+            </>
+          ) : (
+            'Se connecter'
+          )}
+        </button>
+      </form>
     </div>
   );
 }
