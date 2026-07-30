@@ -1691,3 +1691,23 @@ html {
     font-size: 13.5px;
   }
 }
+
+/* L'etiquette (« populaire », « spécialité ») vit desormais dans les cartes
+   de plat : la regle d'origine ne visait que l'ancienne liste .dish-row. */
+.vitrine .dish-card-body .tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(92, 122, 61, 0.14);
+  color: var(--feuille);
+  letter-spacing: 0.04em;
+  display: inline-block;
+}
+
+/* La precision sur les sauces remontait par-dessus le libelle de l'etape :
+   la marge negative venait d'une maquette ou l'ordre etait different. */
+.vitrine .hint {
+  margin-top: 0;
+  margin-bottom: 18px;
+}

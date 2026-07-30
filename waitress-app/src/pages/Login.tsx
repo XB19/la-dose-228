@@ -37,24 +37,14 @@ export default function Login() {
       className="animate-fade"
     >
       <div style={{ marginBottom: '40px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '32px', marginBottom: '8px' }}>
-          la dose{' '}
-          <span
-            style={{
-              fontSize: '16px',
-              background: 'var(--color-marron)',
-              color: 'var(--color-creme)',
-              padding: '4px 8px',
-              borderRadius: '4px',
-              verticalAlign: 'middle',
-              transform: 'rotate(-2deg)',
-              display: 'inline-block',
-            }}
-          >
-            228
-          </span>
-        </h1>
-        <p style={{ color: 'var(--color-texte-muted)' }}>Espace service</p>
+        {/* Le logo a l'encre blanche : il lui faut un fond sombre pour rester
+            lisible sur le creme de l'application. */}
+        <div className="logo-pastille-service">
+          <img src="/images/logo/logo-nav.png" alt="La Dose 228" />
+        </div>
+        <p style={{ color: 'var(--color-texte-muted)', marginTop: '14px' }}>
+          Espace service
+        </p>
       </div>
 
       <form

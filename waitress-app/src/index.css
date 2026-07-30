@@ -258,3 +258,21 @@ input:focus, textarea:focus, select:focus {
 .spin {
   animation: spin 0.9s linear infinite;
 }
+
+/* Logo de l'espace service.
+   Le fichier a l'encre quasi-blanche : sans fond sombre, il disparaitrait
+   sur le creme de l'application. */
+.logo-pastille-service {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-marron-fonce);
+  border-radius: 10px;
+  padding: 14px 22px;
+}
+
+.logo-pastille-service img {
+  height: 34px;
+  width: auto;
+  display: block;
+}
