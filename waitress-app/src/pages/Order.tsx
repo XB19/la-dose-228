@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, MENU } from '../store';
 import type { MenuItem, OrderItem } from '../store';
-import { ArrowLeft, Plus, Minus, ShoppingBag, X } from 'lucide-react';
+import { ArrowLeft, Plus, Minus, ShoppingBag, X, Send } from 'lucide-react';
 
 export default function Order() {
   const navigate = useNavigate();
@@ -300,8 +300,13 @@ export default function Order() {
             <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)' }}>{total.toLocaleString()} F</span>
           </div>
           <button onClick={handleSave} className="btn btn-primary btn-block" style={{ padding: '18px', fontSize: '16px' }}>
-            Mettre en attente
+            <Send size={20} /> Envoyer la commande
           </button>
+          {/* Le paiement se fait plus tard, depuis l'accueil : la table
+              commande, mange, puis regle. */}
+          <p style={{ textAlign: 'center', fontSize: '12.5px', color: 'var(--color-texte-muted)', marginTop: '12px' }}>
+            L'encaissement se fera depuis l'accueil, quand la table réglera.
+          </p>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { Plus, LogOut, Clock, CheckCircle2 } from 'lucide-react';
+import { Plus, LogOut, Clock, CheckCircle2, Wallet } from 'lucide-react';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ export default function Home() {
             </div>
           ) : (
             pendingInvoices.map(inv => (
-              <div key={inv.id} className="card" onClick={() => navigate(`/service/checkout/${inv.id}`)} style={{ cursor: 'pointer', transition: 'transform 0.2s' }} onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'} onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}>
+              <div key={inv.id} className="card">
                 <div className="flex-between" style={{ marginBottom: '12px' }}>
                   <span className="badge badge-pending">Table {inv.table}</span>
                   <span style={{ fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{inv.total.toLocaleString()} F</span>
@@ -53,9 +53,19 @@ export default function Home() {
                 <div style={{ fontSize: '14px', color: 'var(--color-texte-muted)' }}>
                   {inv.items.map(item => `${item.quantity}x ${item.name}`).join(', ')}
                 </div>
-                <div style={{ fontSize: '12px', color: 'var(--color-texte-muted)', marginTop: '12px', borderTop: '1px solid var(--color-creme)', paddingTop: '8px' }}>
-                  {new Date(inv.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                <div style={{ fontSize: '12px', color: 'var(--color-texte-muted)', marginTop: '12px', borderTop: '1px solid var(--color-creme)', paddingTop: '8px', marginBottom: '14px' }}>
+                  Commandé à {new Date(inv.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} · par {inv.waitress}
                 </div>
+                {/* Bouton explicite : appuyer sur la carte etait la seule facon
+                    d'atteindre l'encaissement, et rien ne le laissait deviner. */}
+                <button
+                  type="button"
+                  className="btn btn-primary btn-block"
+                  onClick={() => navigate(`/service/checkout/${inv.id}`)}
+                  style={{ padding: '13px' }}
+                >
+                  <Wallet size={18} /> Encaisser
+                </button>
               </div>
             ))
           )}
