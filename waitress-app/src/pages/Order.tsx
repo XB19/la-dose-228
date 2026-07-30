@@ -138,12 +138,22 @@ export default function Order() {
 
         <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Plats simples</h2>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '32px' }}>
-          {plats.map(p => (
-            <div key={p.id} onClick={() => addSimpleItem(p)} className="card" style={{ cursor: 'pointer', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '100px' }}>
-              <div style={{ fontWeight: 600, fontSize: '14px' }}>{p.name}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)', fontSize: '14px', marginTop: '8px' }}>{p.price} F</div>
-            </div>
-          ))}
+          {plats.map(p => {
+            const q = quantiteDe(p.id);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => addSimpleItem(p)}
+                className={`plat-vignette${q > 0 ? ' active' : ''}`}
+              >
+                {/* La pastille dit que le plat est deja sur la commande. */}
+                {q > 0 && <span className="plat-compte">{q}</span>}
+                <span className="plat-nom">{p.name}</span>
+                <span className="plat-prix">{p.price} F</span>
+              </button>
+            );
+          })}
         </div>
 
         <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Composer (Pâte, Riz...)</h2>
@@ -202,6 +212,27 @@ export default function Order() {
           })}
         </div>
       </div>
+
+      {/* Recapitulatif permanent : la commande se construit au fur et a mesure,
+          il n'y a rien a « valider » pour qu'un article y entre. */}
+      {items.length > 0 && !showCart && !showComposer && (
+        <button
+          type="button"
+          className="recap-barre"
+          onClick={() => setShowCart(true)}
+        >
+          <span className="recap-gauche">
+            <span className="recap-pastille">
+              {items.reduce((s, i) => s + i.quantity, 0)}
+            </span>
+            <span>
+              article{items.reduce((s, i) => s + i.quantity, 0) > 1 ? 's' : ''} dans la
+              commande
+            </span>
+          </span>
+          <span className="recap-total">{total.toLocaleString()} F</span>
+        </button>
+      )}
 
       {/* COMPOSER OVERLAY */}
       <div className={`bottom-sheet-overlay ${showComposer ? 'open' : ''}`} onClick={() => setShowComposer(false)} />

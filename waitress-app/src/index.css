@@ -371,3 +371,123 @@ input:focus, textarea:focus, select:focus {
   font-family: var(--font-mono);
   color: var(--color-marron);
 }
+
+/* ---------- Vignettes de plats ---------- */
+.plat-vignette {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 100px;
+  padding: 16px;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--color-creme-fonce);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.plat-vignette.active {
+  border-color: var(--color-or);
+  background: rgba(217, 147, 42, 0.07);
+}
+
+.plat-vignette:active {
+  transform: scale(0.98);
+}
+
+.plat-nom {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-texte);
+}
+
+.plat-prix {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--color-marron);
+}
+
+/* Pastille de quantite : dit que le plat est deja sur la commande. */
+.plat-compte {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-or);
+  color: var(--color-marron-fonce);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Recapitulatif permanent de la commande ---------- */
+.recap-barre {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  border: none;
+  background: var(--color-marron);
+  color: var(--color-texte-inverse);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 -6px 20px rgba(59, 20, 8, 0.22);
+}
+
+.recap-barre:active {
+  background: var(--color-marron-fonce);
+}
+
+.recap-gauche {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recap-pastille {
+  flex-shrink: 0;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-or);
+  color: var(--color-marron-fonce);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recap-total {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--color-or-clair);
+  white-space: nowrap;
+}
