@@ -1640,3 +1640,54 @@ html {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* Les liens ne doivent jamais se couper en deux lignes : entre 680 et 900px,
+   les cinq entrees ne tiennent plus a cote du bouton et venaient chevaucher
+   le « Commander ». On passe au menu burger plus tot. */
+.vitrine .nav-links a {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .vitrine .nav-links {
+    display: none;
+  }
+
+  .vitrine .nav-links.open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--papier-2);
+    border-bottom: 1px solid var(--ligne);
+    padding: 8px 28px 16px;
+  }
+
+  .vitrine .nav-links.open a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .vitrine .burger {
+    display: flex;
+  }
+
+  .vitrine header.nav {
+    position: sticky;
+  }
+
+  .vitrine .nav-inner {
+    position: relative;
+  }
+}
+
+/* Entre 900 et 1080px, on resserre l'espacement plutot que de tout masquer. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .vitrine .nav-links {
+    gap: 20px;
+    font-size: 13.5px;
+  }
+}
