@@ -1,4 +1,5 @@
 
+import type { ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './store';
 import Vitrine from './vitrine/Vitrine';
@@ -16,6 +17,18 @@ function Chargement() {
   );
 }
 
+/** Cadre etroit du service en salle : l'app tourne sur un telephone tenu en main. */
+function CadreService({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="serveuse app-container"
+      style={{ maxWidth: '480px', margin: '0 auto', minHeight: '100vh', background: 'var(--bg-app)', position: 'relative' }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function ServiceApp() {
   const { profil } = useStore();
 
@@ -28,32 +41,37 @@ function ServiceApp() {
   // Le patron arrive sur son tableau de bord, la serveuse sur le service.
   const accueil = estPatron ? '/service/patron' : '/service/home';
 
+  const service = (page: ReactNode) =>
+    connecte ? <CadreService>{page}</CadreService> : <Navigate to="/service" replace />;
+
   return (
-    <div
-      className="serveuse app-container"
-      style={{ maxWidth: '480px', margin: '0 auto', minHeight: '100vh', background: 'var(--bg-app)', position: 'relative' }}
-    >
-      <Routes>
-        <Route path="/" element={!connecte ? <Login /> : <Navigate to={accueil} replace />} />
-        <Route path="/home" element={connecte ? <Home /> : <Navigate to="/service" replace />} />
-        <Route path="/order" element={connecte ? <Order /> : <Navigate to="/service" replace />} />
-        <Route path="/order/:id" element={connecte ? <Order /> : <Navigate to="/service" replace />} />
-        <Route path="/checkout/:id" element={connecte ? <Checkout /> : <Navigate to="/service" replace />} />
-        <Route
-          path="/patron"
-          element={
-            !connecte ? (
-              <Navigate to="/service" replace />
-            ) : estPatron ? (
-              <Patron />
-            ) : (
-              // Une serveuse qui tente l'URL du patron est renvoyee au service.
-              <Navigate to="/service/home" replace />
-            )
-          }
-        />
-      </Routes>
-    </div>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          !connecte ? <CadreService><Login /></CadreService> : <Navigate to={accueil} replace />
+        }
+      />
+      <Route path="/home" element={service(<Home />)} />
+      <Route path="/order" element={service(<Order />)} />
+      <Route path="/order/:id" element={service(<Order />)} />
+      <Route path="/checkout/:id" element={service(<Checkout />)} />
+
+      {/* Le tableau de bord se lit sur un ecran large : pas de cadre etroit. */}
+      <Route
+        path="/patron"
+        element={
+          !connecte ? (
+            <Navigate to="/service" replace />
+          ) : estPatron ? (
+            <Patron />
+          ) : (
+            // Une serveuse qui tente l'URL du patron est renvoyee au service.
+            <Navigate to="/service/home" replace />
+          )
+        }
+      />
+    </Routes>
   );
 }
 

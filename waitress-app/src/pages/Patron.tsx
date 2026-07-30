@@ -1,72 +1,182 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, type Invoice } from '../store';
-import { LogOut, TrendingUp, Wallet, Receipt, Users } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import './Patron.css';
 
 type Periode = 'jour' | 'semaine' | 'mois' | 'tout';
 
 const LIBELLES: Record<Periode, string> = {
   jour: "Aujourd'hui",
-  semaine: '7 derniers jours',
-  mois: '30 derniers jours',
-  tout: 'Depuis le début',
+  semaine: '7 jours',
+  mois: '30 jours',
+  tout: 'Tout',
 };
 
-/** Debut de la periode, en heure locale. */
-function depuis(periode: Periode): Date | null {
+const MODES = ['Espèces', 'Tmoney', 'Flooz'] as const;
+
+/** Teintes validees par scripts/validate_palette.js (toutes paires, fond blanc). */
+const COULEUR_MODE: Record<string, string> = {
+  'Espèces': '#2a78d6',
+  Tmoney: '#eb6834',
+  Flooz: '#1baf7a',
+  'Non précisé': '#898781',
+};
+
+const MESURE = '#2a78d6';
+
+const fcfa = (n: number) => n.toLocaleString('fr-FR');
+
+/** Debut de la periode, en heure locale. null = depuis toujours. */
+function debutDe(periode: Periode): Date | null {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
-  switch (periode) {
-    case 'jour':
-      return d;
-    case 'semaine':
-      d.setDate(d.getDate() - 6);
-      return d;
-    case 'mois':
-      d.setDate(d.getDate() - 29);
-      return d;
-    case 'tout':
-      return null;
+  if (periode === 'jour') return d;
+  if (periode === 'semaine') {
+    d.setDate(d.getDate() - 6);
+    return d;
   }
+  if (periode === 'mois') {
+    d.setDate(d.getDate() - 29);
+    return d;
+  }
+  return null;
 }
 
-const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} F`;
+interface Seau {
+  cle: string;
+  etiquette: string;
+  total: number;
+  nb: number;
+}
+
+/** Repartit les encaissements en tranches adaptees a la periode choisie. */
+function seaux(periode: Periode, payees: Invoice[]): Seau[] {
+  const quand = (i: Invoice) => new Date(i.paidAt ?? i.createdAt);
+
+  if (periode === 'jour') {
+    // Le service court de 11h a 22h.
+    const heures: Seau[] = [];
+    for (let h = 11; h <= 22; h++) {
+      heures.push({ cle: String(h), etiquette: `${h}h`, total: 0, nb: 0 });
+    }
+    for (const inv of payees) {
+      const h = quand(inv).getHours();
+      const seau = heures.find(s => Number(s.cle) === Math.min(Math.max(h, 11), 22));
+      if (seau) {
+        seau.total += inv.total;
+        seau.nb += 1;
+      }
+    }
+    return heures;
+  }
+
+  const nbJours = periode === 'semaine' ? 7 : periode === 'mois' ? 30 : 30;
+  const jours: Seau[] = [];
+  const base = new Date();
+  base.setHours(0, 0, 0, 0);
+
+  for (let i = nbJours - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(d.getDate() - i);
+    jours.push({
+      cle: d.toISOString().slice(0, 10),
+      etiquette: d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+      total: 0,
+      nb: 0,
+    });
+  }
+
+  for (const inv of payees) {
+    const cle = quand(inv).toLocaleDateString('sv-SE'); // AAAA-MM-JJ en heure locale
+    const seau = jours.find(s => s.cle === cle);
+    if (seau) {
+      seau.total += inv.total;
+      seau.nb += 1;
+    }
+  }
+  return jours;
+}
+
+/**
+ * Colonne dont seule l'extremite porte un arrondi : le pied reste carre,
+ * pose sur la ligne de base.
+ */
+function colonne(x: number, y: number, l: number, h: number, r = 4): string {
+  const rr = Math.min(r, l / 2, h);
+  return [
+    `M ${x} ${y + h}`,
+    `L ${x} ${y + rr}`,
+    `Q ${x} ${y} ${x + rr} ${y}`,
+    `L ${x + l - rr} ${y}`,
+    `Q ${x + l} ${y} ${x + l} ${y + rr}`,
+    `L ${x + l} ${y + h}`,
+    'Z',
+  ].join(' ');
+}
+
+/** Graduations rondes pour l'axe des valeurs. */
+function graduations(max: number): number[] {
+  if (max <= 0) return [0];
+  const brut = max / 3;
+  const ordre = Math.pow(10, Math.floor(Math.log10(brut)));
+  const pas = [1, 2, 2.5, 5, 10].map(m => m * ordre).find(p => p >= brut) ?? ordre * 10;
+  const ticks: number[] = [];
+  for (let v = 0; v <= max + pas * 0.01; v += pas) ticks.push(v);
+  return ticks;
+}
 
 export default function Patron() {
   const navigate = useNavigate();
   const { invoices, loading, currentUser, logout } = useStore();
   const [periode, setPeriode] = useState<Periode>('jour');
+  const [survol, setSurvol] = useState<number | null>(null);
 
   const stats = useMemo(() => {
-    const debut = depuis(periode);
-    const dansPeriode = (inv: Invoice) =>
-      !debut || new Date(inv.paidAt ?? inv.createdAt) >= debut;
+    const debut = debutDe(periode);
+    const dans = (inv: Invoice) => !debut || new Date(inv.paidAt ?? inv.createdAt) >= debut;
 
-    const encaissees = invoices.filter(i => i.status === 'paid' && dansPeriode(i));
-    const enAttente = invoices.filter(i => i.status === 'pending');
+    const payees = invoices.filter(i => i.status === 'paid' && dans(i));
+    const attente = invoices.filter(i => i.status === 'pending');
 
-    const ca = encaissees.reduce((s, i) => s + i.total, 0);
+    const ca = payees.reduce((s, i) => s + i.total, 0);
 
     const parServeuse = new Map<string, { total: number; nb: number }>();
-    const parPaiement = new Map<string, { total: number; nb: number }>();
+    const parMode = new Map<string, { total: number; nb: number }>();
 
-    for (const inv of encaissees) {
+    for (const inv of payees) {
       const s = parServeuse.get(inv.waitress) ?? { total: 0, nb: 0 };
       parServeuse.set(inv.waitress, { total: s.total + inv.total, nb: s.nb + 1 });
 
       const m = inv.paymentMethod ?? 'Non précisé';
-      const p = parPaiement.get(m) ?? { total: 0, nb: 0 };
-      parPaiement.set(m, { total: p.total + inv.total, nb: p.nb + 1 });
+      const p = parMode.get(m) ?? { total: 0, nb: 0 };
+      parMode.set(m, { total: p.total + inv.total, nb: p.nb + 1 });
     }
+
+    const ordreMode = [...MODES, 'Non précisé'];
 
     return {
       ca,
-      nb: encaissees.length,
-      panierMoyen: encaissees.length ? Math.round(ca / encaissees.length) : 0,
-      enAttente,
+      nb: payees.length,
+      panier: payees.length ? Math.round(ca / payees.length) : 0,
+      attente,
+      attenteTotal: attente.reduce((s, i) => s + i.total, 0),
       parServeuse: [...parServeuse.entries()].sort((a, b) => b[1].total - a[1].total),
-      parPaiement: [...parPaiement.entries()].sort((a, b) => b[1].total - a[1].total),
-      dernieres: encaissees.slice(0, 20),
+      // l'ordre des modes est fixe : une couleur suit le moyen de paiement,
+      // jamais son rang, sinon filtrer repeindrait les survivants
+      parMode: ordreMode
+        .map(m => [m, parMode.get(m)] as const)
+        .filter(([, v]) => v && v.total > 0)
+        .map(([m, v]) => [m, v!] as const),
+      seaux: seaux(periode, payees),
+      dernieres: payees
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.paidAt ?? b.createdAt).getTime() -
+            new Date(a.paidAt ?? a.createdAt).getTime()
+        )
+        .slice(0, 12),
     };
   }, [invoices, periode]);
 
@@ -75,214 +185,373 @@ export default function Patron() {
     navigate('/service');
   };
 
+  // --- Geometrie du graphique de tendance ---
+  const L = 720;
+  const H = 210;
+  const marge = { haut: 12, droite: 12, bas: 30, gauche: 56 };
+  const largeurTrace = L - marge.gauche - marge.droite;
+  const hauteurTrace = H - marge.haut - marge.bas;
+
+  const maxSeau = Math.max(...stats.seaux.map(s => s.total), 0);
+  const ticks = graduations(maxSeau);
+  const maxEchelle = ticks[ticks.length - 1] || 1;
+  const y = (v: number) => marge.haut + hauteurTrace - (v / maxEchelle) * hauteurTrace;
+  const largeurBande = largeurTrace / Math.max(stats.seaux.length, 1);
+  const largeurBarre = Math.min(24, largeurBande - 6);
+
+  const totalModes = stats.parMode.reduce((s, [, v]) => s + v.total, 0);
+  const maxServeuse = Math.max(...stats.parServeuse.map(([, v]) => v.total), 0);
+
   return (
-    <div style={{ padding: '24px', paddingBottom: '48px' }} className="animate-fade">
-      <header className="flex-between" style={{ marginBottom: '24px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px' }}>Tableau de bord</h1>
-          <p style={{ color: 'var(--color-texte-muted)', fontWeight: 500, fontSize: '14px' }}>
-            {currentUser}
-          </p>
-        </div>
-        <button
-          onClick={handleLogout}
-          aria-label="Se déconnecter"
-          style={{
-            padding: '10px',
-            background: 'var(--color-creme-clair)',
-            borderRadius: '50%',
-            border: '1px solid var(--color-creme-fonce)',
-            cursor: 'pointer',
-          }}
-        >
-          <LogOut size={20} color="var(--color-marron)" />
-        </button>
-      </header>
-
-      {/* Choix de la periode */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
-        {(Object.keys(LIBELLES) as Periode[]).map(p => (
-          <button
-            key={p}
-            onClick={() => setPeriode(p)}
-            aria-pressed={periode === p}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-full)',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: `2px solid ${periode === p ? 'var(--color-or)' : 'var(--color-creme-fonce)'}`,
-              background: periode === p ? 'var(--color-or)' : 'transparent',
-              color: periode === p ? 'var(--color-marron-fonce)' : 'var(--color-texte)',
-            }}
-          >
-            {LIBELLES[p]}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <p style={{ color: 'var(--color-texte-muted)' }}>Chargement…</p>
-      ) : (
-        <>
-          {/* Chiffres cles */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
-            <div className="card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                <TrendingUp size={16} color="var(--color-vert)" />
-                <span style={{ fontSize: '12px', color: 'var(--color-texte-muted)', fontWeight: 600 }}>
-                  Recettes
-                </span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 700, color: 'var(--color-marron)' }}>
-                {fcfa(stats.ca)}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                <Receipt size={16} color="var(--color-or-fonce)" />
-                <span style={{ fontSize: '12px', color: 'var(--color-texte-muted)', fontWeight: 600 }}>
-                  Factures
-                </span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 700, color: 'var(--color-marron)' }}>
-                {stats.nb}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                <Wallet size={16} color="var(--color-or-fonce)" />
-                <span style={{ fontSize: '12px', color: 'var(--color-texte-muted)', fontWeight: 600 }}>
-                  Panier moyen
-                </span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 700, color: 'var(--color-marron)' }}>
-                {fcfa(stats.panierMoyen)}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                <Users size={16} color="var(--color-rouge)" />
-                <span style={{ fontSize: '12px', color: 'var(--color-texte-muted)', fontWeight: 600 }}>
-                  En attente
-                </span>
-              </div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 700, color: 'var(--color-marron)' }}>
-                {stats.enAttente.length}
-              </div>
+    <div className="patron">
+      <header className="patron-header">
+        <div className="patron-wrap patron-header-inner">
+          <div className="patron-marque">
+            <span className="patron-logo">
+              <img src="/images/logo/logo-nav.png" alt="La Dose 228" />
+            </span>
+            <div>
+              <p className="patron-titre">Tableau de bord</p>
+              <div className="patron-sous-titre">{currentUser}</div>
             </div>
           </div>
+          <button className="patron-deconnexion" onClick={handleLogout}>
+            <LogOut size={15} /> Déconnexion
+          </button>
+        </div>
+      </header>
 
-          {/* Par serveuse */}
-          <section style={{ marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '16px', marginBottom: '12px' }}>Par serveuse</h2>
-            {stats.parServeuse.length === 0 ? (
-              <p style={{ color: 'var(--color-texte-muted)', fontSize: '14px' }}>
-                Aucun encaissement sur cette période.
-              </p>
-            ) : (
-              <div style={{ display: 'grid', gap: '8px' }}>
-                {stats.parServeuse.map(([nom, s]) => {
-                  const part = stats.ca ? Math.round((s.total / stats.ca) * 100) : 0;
-                  return (
-                    <div key={nom} className="card" style={{ padding: '14px 16px' }}>
-                      <div className="flex-between" style={{ marginBottom: '8px' }}>
-                        <span style={{ fontWeight: 600, fontSize: '14px' }}>{nom}</span>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '14px' }}>
-                          {fcfa(s.total)}
+      <div className="patron-wrap">
+        {/* Une seule barre de filtres, qui cadre tout ce qui suit */}
+        <div className="patron-filtres" role="group" aria-label="Période">
+          {(Object.keys(LIBELLES) as Periode[]).map(p => (
+            <button
+              key={p}
+              className="patron-filtre"
+              aria-pressed={periode === p}
+              onClick={() => {
+                setPeriode(p);
+                setSurvol(null);
+              }}
+            >
+              {LIBELLES[p]}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div className="patron-carte patron-vide">Chargement des données…</div>
+        ) : (
+          <>
+            {/* Chiffre principal + indicateurs */}
+            <div className="patron-tete">
+              <div className="patron-carte">
+                <div className="patron-etiquette">Recettes encaissées</div>
+                <div className="patron-hero">
+                  {fcfa(stats.ca)}
+                  <span className="patron-hero-unite">FCFA</span>
+                </div>
+                <div className="patron-appui">{LIBELLES[periode].toLowerCase()}</div>
+              </div>
+
+              <div className="patron-carte">
+                <div className="patron-etiquette">Factures</div>
+                <div className="patron-valeur">{stats.nb}</div>
+                <div className="patron-appui">encaissées sur la période</div>
+              </div>
+
+              <div className="patron-carte">
+                <div className="patron-etiquette">Panier moyen</div>
+                <div className="patron-valeur">{fcfa(stats.panier)}</div>
+                <div className="patron-appui">FCFA par facture</div>
+              </div>
+
+              <div className="patron-carte">
+                <div className="patron-etiquette">En attente</div>
+                <div className="patron-valeur">{stats.attente.length}</div>
+                <div className={`patron-appui${stats.attente.length ? ' alerte' : ''}`}>
+                  {stats.attente.length
+                    ? `${fcfa(stats.attenteTotal)} FCFA à encaisser`
+                    : 'aucune table ouverte'}
+                </div>
+              </div>
+            </div>
+
+            <div className="patron-grille">
+              {/* Tendance des recettes */}
+              <div className="patron-carte">
+                <h2 className="patron-carte-titre">Recettes</h2>
+                <div className="patron-carte-note">
+                  {periode === 'jour' ? 'Par heure de service' : 'Par jour, en FCFA'}
+                </div>
+
+                {maxSeau === 0 ? (
+                  <div className="patron-vide">
+                    Aucun encaissement sur cette période.
+                  </div>
+                ) : (
+                  <div className="patron-zone-graphique">
+                    <svg
+                      className="patron-svg"
+                      viewBox={`0 0 ${L} ${H}`}
+                      role="img"
+                      aria-label={`Recettes par ${periode === 'jour' ? 'heure' : 'jour'}`}
+                      onMouseLeave={() => setSurvol(null)}
+                    >
+                      {/* Graduations : traits pleins d'un ton au-dessus du fond */}
+                      {ticks.map(t => (
+                        <g key={t}>
+                          <line
+                            x1={marge.gauche}
+                            x2={L - marge.droite}
+                            y1={y(t)}
+                            y2={y(t)}
+                            stroke="var(--p-grille)"
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={marge.gauche - 10}
+                            y={y(t) + 4}
+                            textAnchor="end"
+                            fontSize="11"
+                            fill="var(--p-ink-muted)"
+                            style={{ fontVariantNumeric: 'tabular-nums' }}
+                          >
+                            {t >= 1000 ? `${t / 1000}k` : t}
+                          </text>
+                        </g>
+                      ))}
+
+                      {stats.seaux.map((s, i) => {
+                        const cx = marge.gauche + largeurBande * i + largeurBande / 2;
+                        const hauteur = Math.max(0, marge.haut + hauteurTrace - y(s.total));
+                        const pas = Math.ceil(stats.seaux.length / 10);
+                        return (
+                          <g key={s.cle}>
+                            {/* cible de survol plus large que la barre */}
+                            <rect
+                              x={cx - largeurBande / 2}
+                              y={marge.haut}
+                              width={largeurBande}
+                              height={hauteurTrace}
+                              fill="transparent"
+                              onMouseEnter={() => setSurvol(i)}
+                            />
+                            {s.total > 0 && (
+                              <path
+                                d={colonne(
+                                  cx - largeurBarre / 2,
+                                  y(s.total),
+                                  largeurBarre,
+                                  hauteur
+                                )}
+                                fill={MESURE}
+                                opacity={survol === null || survol === i ? 1 : 0.45}
+                                pointerEvents="none"
+                              />
+                            )}
+                            {i % pas === 0 && (
+                              <text
+                                x={cx}
+                                y={H - 10}
+                                textAnchor="middle"
+                                fontSize="11"
+                                fill="var(--p-ink-muted)"
+                              >
+                                {s.etiquette}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+
+                      <line
+                        x1={marge.gauche}
+                        x2={L - marge.droite}
+                        y1={marge.haut + hauteurTrace}
+                        y2={marge.haut + hauteurTrace}
+                        stroke="var(--p-axe)"
+                        strokeWidth="1"
+                      />
+                    </svg>
+
+                    {survol !== null && stats.seaux[survol] && (
+                      <div
+                        className="patron-infobulle"
+                        style={{
+                          left: `${((marge.gauche + largeurBande * survol + largeurBande / 2) / L) * 100}%`,
+                          top: `${(y(stats.seaux[survol].total) / H) * 100}%`,
+                        }}
+                      >
+                        <div className="patron-infobulle-libelle">
+                          {stats.seaux[survol].etiquette} ·{' '}
+                          {stats.seaux[survol].nb} facture
+                          {stats.seaux[survol].nb > 1 ? 's' : ''}
+                        </div>
+                        <div className="patron-infobulle-valeur">
+                          {fcfa(stats.seaux[survol].total)} FCFA
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Repartition par mode de paiement */}
+              <div className="patron-carte">
+                <h2 className="patron-carte-titre">Modes de paiement</h2>
+                <div className="patron-carte-note">Part des recettes encaissées</div>
+
+                {totalModes === 0 ? (
+                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                ) : (
+                  <>
+                    <svg
+                      className="patron-svg"
+                      viewBox="0 0 320 34"
+                      role="img"
+                      aria-label="Répartition par mode de paiement"
+                    >
+                      {(() => {
+                        let x = 0;
+                        return stats.parMode.map(([mode, v], i) => {
+                          const largeur = (v.total / totalModes) * 320;
+                          // 2px de fond separent les segments, sans contour
+                          const utile = Math.max(
+                            0,
+                            largeur - (i < stats.parMode.length - 1 ? 2 : 0)
+                          );
+                          const rect = (
+                            <rect
+                              key={mode}
+                              x={x}
+                              y={0}
+                              width={utile}
+                              height={34}
+                              rx="3"
+                              fill={COULEUR_MODE[mode]}
+                            />
+                          );
+                          x += largeur;
+                          return rect;
+                        });
+                      })()}
+                    </svg>
+
+                    <div className="patron-legende">
+                      {stats.parMode.map(([mode, v]) => (
+                        <span className="patron-legende-item" key={mode}>
+                          <span
+                            className="patron-puce"
+                            style={{ background: COULEUR_MODE[mode] }}
+                          />
+                          {mode}
+                          <span className="patron-legende-valeur">
+                            {Math.round((v.total / totalModes) * 100)}%
+                          </span>
                         </span>
-                      </div>
-                      <div style={{ height: '6px', background: 'var(--color-creme)', borderRadius: '3px', overflow: 'hidden' }}>
-                        <div style={{ width: `${part}%`, height: '100%', background: 'var(--color-or)' }} />
-                      </div>
-                      <div style={{ fontSize: '12px', color: 'var(--color-texte-muted)', marginTop: '6px' }}>
-                        {s.nb} facture{s.nb > 1 ? 's' : ''} · {part}%
-                      </div>
+                      ))}
                     </div>
-                  );
-                })}
+                  </>
+                )}
               </div>
-            )}
-          </section>
+            </div>
 
-          {/* Par mode de paiement */}
-          <section style={{ marginBottom: '28px' }}>
-            <h2 style={{ fontSize: '16px', marginBottom: '12px' }}>Par mode de paiement</h2>
-            {stats.parPaiement.length === 0 ? (
-              <p style={{ color: 'var(--color-texte-muted)', fontSize: '14px' }}>—</p>
-            ) : (
-              <div style={{ display: 'grid', gap: '8px' }}>
-                {stats.parPaiement.map(([mode, s]) => (
-                  <div
-                    key={mode}
-                    style={{
-                      padding: '14px 16px',
-                      background: 'var(--color-creme-clair)',
-                      borderRadius: 'var(--radius-md)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <span style={{ fontWeight: 600, fontSize: '14px' }}>{mode}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '14px' }}>
-                      {fcfa(s.total)}{' '}
-                      <span style={{ color: 'var(--color-texte-muted)', fontSize: '12px' }}>
-                        ({s.nb})
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+            <div className="patron-grille">
+              {/* Derniers encaissements — la vue tableau des donnees */}
+              <div className="patron-carte">
+                <h2 className="patron-carte-titre">Derniers encaissements</h2>
+                <div className="patron-carte-note">
+                  {stats.dernieres.length} facture
+                  {stats.dernieres.length > 1 ? 's' : ''} affichée
+                  {stats.dernieres.length > 1 ? 's' : ''}
+                </div>
 
-          {/* Historique */}
-          <section>
-            <h2 style={{ fontSize: '16px', marginBottom: '12px' }}>Derniers encaissements</h2>
-            {stats.dernieres.length === 0 ? (
-              <p style={{ color: 'var(--color-texte-muted)', fontSize: '14px' }}>—</p>
-            ) : (
-              <div style={{ display: 'grid', gap: '8px' }}>
-                {stats.dernieres.map(inv => (
-                  <div
-                    key={inv.id}
-                    style={{
-                      padding: '12px 16px',
-                      background: 'var(--color-creme-clair)',
-                      borderRadius: 'var(--radius-md)',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: '14px' }}>Table {inv.table}</div>
-                      <div style={{ fontSize: '12px', color: 'var(--color-texte-muted)' }}>
-                        {inv.waitress} · {inv.paymentMethod} ·{' '}
-                        {new Date(inv.paidAt ?? inv.createdAt).toLocaleString('fr-FR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </div>
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                      {fcfa(inv.total)}
-                    </div>
+                {stats.dernieres.length === 0 ? (
+                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                ) : (
+                  <div className="patron-tableau-cadre">
+                    <table className="patron-tableau">
+                      <thead>
+                        <tr>
+                          <th>Table</th>
+                          <th>Serveuse</th>
+                          <th>Paiement</th>
+                          <th>Heure</th>
+                          <th className="col-nombre">Montant</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {stats.dernieres.map(inv => (
+                          <tr key={inv.id}>
+                            <td>{inv.table}</td>
+                            <td>{inv.waitress}</td>
+                            <td>
+                              <span className="patron-jeton">
+                                <span
+                                  className="patron-puce"
+                                  style={{
+                                    background:
+                                      COULEUR_MODE[inv.paymentMethod ?? 'Non précisé'],
+                                  }}
+                                />
+                                {inv.paymentMethod ?? '—'}
+                              </span>
+                            </td>
+                            <td>
+                              {new Date(inv.paidAt ?? inv.createdAt).toLocaleString('fr-FR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </td>
+                            <td className="col-nombre">{fcfa(inv.total)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                ))}
+                )}
               </div>
-            )}
-          </section>
-        </>
-      )}
+
+              {/* Par serveuse — une seule mesure, donc une seule teinte */}
+              <div className="patron-carte">
+                <h2 className="patron-carte-titre">Par serveuse</h2>
+                <div className="patron-carte-note">Recettes encaissées, en FCFA</div>
+
+                {stats.parServeuse.length === 0 ? (
+                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                ) : (
+                  <div className="patron-barres">
+                    {stats.parServeuse.map(([nom, v]) => (
+                      <div key={nom}>
+                        <div className="patron-barre-tete">
+                          <span className="patron-barre-nom">{nom}</span>
+                          <span className="patron-barre-valeur">{fcfa(v.total)}</span>
+                        </div>
+                        <div className="patron-barre-piste">
+                          <div
+                            className="patron-barre-remplissage"
+                            style={{
+                              width: `${maxServeuse ? (v.total / maxServeuse) * 100 : 0}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="patron-barre-note">
+                          {v.nb} facture{v.nb > 1 ? 's' : ''} ·{' '}
+                          {stats.ca ? Math.round((v.total / stats.ca) * 100) : 0}% des
+                          recettes
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

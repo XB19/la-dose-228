@@ -1,0 +1,416 @@
+/* Tableau de bord patron.
+   Surface claire et sobre, distincte du creme de l'espace serveuses :
+   c'est un outil de gestion, pas l'ecran de service. */
+
+.patron {
+  --p-plan: #f7f7f5;
+  --p-surface: #ffffff;
+  --p-ink: #0b0b0b;
+  --p-ink-2: #52514e;
+  --p-ink-muted: #898781;
+  --p-grille: #e8e7e2;
+  --p-axe: #c8c7c1;
+  --p-bord: rgba(11, 11, 11, 0.09);
+
+  /* Teintes validees (validate_palette : toutes paires PASS sur fond blanc) */
+  --p-mesure: #2a78d6;
+  --p-serie-1: #2a78d6;
+  --p-serie-2: #eb6834;
+  --p-serie-3: #1baf7a;
+
+  --p-bon: #0ca30c;
+  --p-alerte: #fab219;
+
+  min-height: 100vh;
+  background: var(--p-plan);
+  color: var(--p-ink);
+  font-family: var(--font-sans);
+  padding: 0 0 56px;
+}
+
+.patron-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- En-tete ---------- */
+.patron-header {
+  background: var(--p-surface);
+  border-bottom: 1px solid var(--p-bord);
+  padding: 18px 0;
+  margin-bottom: 28px;
+}
+
+.patron-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.patron-marque {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.patron-logo {
+  background: var(--color-marron-fonce);
+  border-radius: 8px;
+  padding: 9px 14px;
+  display: inline-flex;
+}
+
+.patron-logo img {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+.patron-titre {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-ink);
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.patron-sous-titre {
+  font-size: 13px;
+  color: var(--p-ink-muted);
+}
+
+.patron-deconnexion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 7px;
+  border: 1px solid var(--p-bord);
+  background: var(--p-surface);
+  color: var(--p-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.patron-deconnexion:hover {
+  background: var(--p-plan);
+  color: var(--p-ink);
+}
+
+/* ---------- Barre de filtres (une seule, au-dessus de tout) ---------- */
+.patron-filtres {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  background: var(--p-surface);
+  border: 1px solid var(--p-bord);
+  border-radius: 9px;
+  padding: 5px;
+  width: fit-content;
+}
+
+.patron-filtre {
+  padding: 8px 15px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--p-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.patron-filtre:hover {
+  background: var(--p-plan);
+}
+
+.patron-filtre[aria-pressed='true'] {
+  background: var(--p-ink);
+  color: #fff;
+}
+
+/* ---------- Cartes ---------- */
+.patron-carte {
+  background: var(--p-surface);
+  border: 1px solid var(--p-bord);
+  border-radius: 11px;
+  padding: 22px 24px;
+}
+
+.patron-carte-titre {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p-ink);
+  margin: 0 0 3px;
+  letter-spacing: 0;
+}
+
+.patron-carte-note {
+  font-size: 12.5px;
+  color: var(--p-ink-muted);
+  margin-bottom: 20px;
+}
+
+/* ---------- Chiffre principal + indicateurs ---------- */
+.patron-tete {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 940px) {
+  .patron-tete {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .patron-tete {
+    grid-template-columns: 1fr;
+  }
+}
+
+.patron-etiquette {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--p-ink-muted);
+  margin-bottom: 8px;
+}
+
+/* le chiffre que le tableau de bord met en avant — un seul par vue */
+.patron-hero {
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 650;
+  color: var(--p-ink);
+  letter-spacing: -0.02em;
+}
+
+.patron-hero-unite {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--p-ink-2);
+  margin-left: 4px;
+}
+
+.patron-valeur {
+  font-size: 27px;
+  font-weight: 650;
+  color: var(--p-ink);
+  letter-spacing: -0.01em;
+}
+
+.patron-appui {
+  font-size: 12.5px;
+  color: var(--p-ink-muted);
+  margin-top: 6px;
+}
+
+.patron-appui.alerte {
+  color: #a8730a;
+  font-weight: 600;
+}
+
+/* ---------- Grille des graphiques ---------- */
+.patron-grille {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 940px) {
+  .patron-grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Graphiques ---------- */
+.patron-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.patron-vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  color: var(--p-ink-muted);
+  font-size: 13.5px;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.patron-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--p-grille);
+}
+
+.patron-legende-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--p-ink-2);
+}
+
+.patron-puce {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.patron-legende-valeur {
+  color: var(--p-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Barres horizontales (par serveuse) ---------- */
+.patron-barres {
+  display: grid;
+  gap: 16px;
+}
+
+.patron-barre-tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.patron-barre-nom {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--p-ink);
+}
+
+.patron-barre-valeur {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.patron-barre-piste {
+  height: 9px;
+  background: var(--p-grille);
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+}
+
+.patron-barre-remplissage {
+  height: 100%;
+  background: var(--p-mesure);
+  border-radius: 0 4px 4px 0;
+}
+
+.patron-barre-note {
+  font-size: 12px;
+  color: var(--p-ink-muted);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tableau ---------- */
+.patron-tableau-cadre {
+  overflow-x: auto;
+}
+
+.patron-tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.patron-tableau th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--p-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 14px 10px 0;
+  border-bottom: 1px solid var(--p-grille);
+  white-space: nowrap;
+}
+
+.patron-tableau td {
+  padding: 11px 14px 11px 0;
+  border-bottom: 1px solid var(--p-grille);
+  color: var(--p-ink-2);
+  white-space: nowrap;
+}
+
+.patron-tableau tr:last-child td {
+  border-bottom: none;
+}
+
+.patron-tableau .col-nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-ink);
+  font-weight: 600;
+  padding-right: 0;
+}
+
+.patron-tableau th.col-nombre {
+  text-align: right;
+  padding-right: 0;
+}
+
+.patron-jeton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--p-ink-2);
+}
+
+/* ---------- Infobulle ---------- */
+.patron-infobulle {
+  position: absolute;
+  pointer-events: none;
+  background: var(--p-ink);
+  color: #fff;
+  font-size: 12.5px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  z-index: 5;
+  box-shadow: 0 6px 16px rgba(11, 11, 11, 0.22);
+}
+
+.patron-infobulle-valeur {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.patron-infobulle-libelle {
+  color: #c3c2b7;
+  margin-bottom: 2px;
+}
+
+.patron-zone-graphique {
+  position: relative;
+}
