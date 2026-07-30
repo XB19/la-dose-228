@@ -99,9 +99,15 @@ export const MENU: MenuItem[] = [
   { id: 'p7', name: 'Salade spéciale Dose 228', price: 2500, type: 'plat' },
   // Grillades — prix absent de la bache, a confirmer
   { id: 'p1', name: 'Grillade mixte', price: 3500, type: 'plat' },
-  // Boissons — prix absents de la bache, a confirmer
-  { id: 'd1', name: 'Boisson locale', price: 500, type: 'boisson' },
-  { id: 'd2', name: 'Bière', price: 1000, type: 'boisson' },
+  // Boissons — marques Brasserie BB Lome, prix communiques par le restaurant
+  { id: 'd3', name: 'Malta', price: 500, type: 'boisson' },
+  { id: 'd4', name: 'Cocktail', price: 500, type: 'boisson' },
+  { id: 'd5', name: 'XXL', price: 500, type: 'boisson' },
+  { id: 'd6', name: 'Pils', price: 600, type: 'boisson' },
+  { id: 'd7', name: 'Lager', price: 600, type: 'boisson' },
+  { id: 'd8', name: 'Beaufort', price: 600, type: 'boisson' },
+  { id: 'd9', name: 'Eku', price: 800, type: 'boisson' },
+  { id: 'd10', name: 'Awooyo', price: 800, type: 'boisson' },
 ];
 
 export type Role = 'serveuse' | 'patron';

@@ -32,6 +32,19 @@ export default function Order() {
     });
   };
 
+  /** Quantite deja commandee pour un article simple, 0 s'il n'y est pas. */
+  const quantiteDe = (menuItemId: string) =>
+    items.find(i => i.menuItemId === menuItemId)?.quantity ?? 0;
+
+  /** Retire une unite d'un article simple depuis la liste des boissons. */
+  const retirerUn = (menuItemId: string) => {
+    setItems(prev =>
+      prev
+        .map(i => (i.menuItemId === menuItemId ? { ...i, quantity: i.quantity - 1 } : i))
+        .filter(i => i.quantity > 0)
+    );
+  };
+
   const updateQuantity = (id: string, delta: number) => {
     setItems(prev => prev.map(i => {
       if (i.id === id) {
@@ -144,13 +157,49 @@ export default function Order() {
         </div>
 
         <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Boissons</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-          {boissons.map(b => (
-            <div key={b.id} onClick={() => addSimpleItem(b)} className="card" style={{ cursor: 'pointer', padding: '16px' }}>
-              <div style={{ fontWeight: 600, fontSize: '14px' }}>{b.name}</div>
-              <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)', fontSize: '14px', marginTop: '8px' }}>{b.price} F</div>
-            </div>
-          ))}
+        {/* Liste compacte : au bar on ajoute vite, et il faut voir d'un coup
+            d'oeil combien de chaque boisson sont deja sur la commande. */}
+        <div className="boissons">
+          {boissons.map(b => {
+            const q = quantiteDe(b.id);
+            return (
+              <div key={b.id} className={`boisson${q > 0 ? ' active' : ''}`}>
+                <div className="boisson-nom">
+                  {b.name}
+                  <span className="boisson-prix">{b.price} F</span>
+                </div>
+
+                {q > 0 ? (
+                  <div className="boisson-compteur">
+                    <button
+                      type="button"
+                      onClick={() => retirerUn(b.id)}
+                      aria-label={`Retirer un ${b.name}`}
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <span className="boisson-quantite">{q}</span>
+                    <button
+                      type="button"
+                      onClick={() => addSimpleItem(b)}
+                      aria-label={`Ajouter un ${b.name}`}
+                    >
+                      <Plus size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="boisson-ajout"
+                    onClick={() => addSimpleItem(b)}
+                    aria-label={`Ajouter ${b.name}`}
+                  >
+                    <Plus size={18} />
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

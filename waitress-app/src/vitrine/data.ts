@@ -128,10 +128,19 @@ export const DISHES: Dish[] = [
     thumb: '/images/plats/grillade.jpg',
   },
   {
-    name: 'Boissons fraîches',
-    desc: 'Sodas, bières locales, eau minérale — servis glacés.',
-    price: 'dès 500 F',
+    name: 'Boissons',
+    desc: 'Servies bien fraîches.',
     categorie: 'Boissons',
+    variantes: [
+      { name: 'Malta', price: 500 },
+      { name: 'Cocktail', price: 500 },
+      { name: 'XXL', price: 500 },
+      { name: 'Pils', price: 600 },
+      { name: 'Lager', price: 600 },
+      { name: 'Beaufort', price: 600 },
+      { name: 'Eku', price: 800 },
+      { name: 'Awooyo', price: 800 },
+    ],
   },
 ];
 

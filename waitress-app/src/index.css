@@ -276,3 +276,98 @@ input:focus, textarea:focus, select:focus {
   width: auto;
   display: block;
 }
+
+/* ---------- Liste des boissons (prise de commande) ---------- */
+.boissons {
+  display: grid;
+  gap: 8px;
+}
+
+.boisson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--color-creme-fonce);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.boisson.active {
+  border-color: var(--color-or);
+  background: rgba(217, 147, 42, 0.07);
+}
+
+.boisson-nom {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 0;
+}
+
+.boisson-prix {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texte-muted);
+  white-space: nowrap;
+}
+
+/* Cible tactile confortable : on sert vite, souvent d'une seule main. */
+.boisson-ajout {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-creme);
+  color: var(--color-marron);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.boisson-ajout:active {
+  background: var(--color-or);
+}
+
+.boisson-compteur {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--color-creme);
+  border-radius: var(--radius-full);
+  padding: 3px;
+}
+
+.boisson-compteur button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-creme-clair);
+  color: var(--color-marron);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.boisson-compteur button:active {
+  background: var(--color-or);
+}
+
+.boisson-quantite {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  font-family: var(--font-mono);
+  color: var(--color-marron);
+}
