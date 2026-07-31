@@ -1,47 +1,77 @@
-# La Dose 228 — App Serveuses
+# La Dose 228
 
-App PWA React pour la prise de commande et l'encaissement en salle, connectée à Supabase (base de données partagée en temps réel entre tous les appareils).
+Site vitrine du restaurant et espace de service, réunis dans une seule
+application React servie sur une seule adresse.
 
-## Configuration Supabase
+| Adresse | Contenu |
+|---|---|
+| `/` | Site vitrine, public |
+| `/service` | Espace serveuses et patron (connexion requise) |
+| `/service/patron` | Tableau de bord, réservé au rôle `patron` |
 
-1. Crée un projet sur [supabase.com](https://supabase.com/dashboard) (gratuit).
-2. Dans l'éditeur SQL du projet, exécute le contenu de [`supabase/schema.sql`](supabase/schema.sql) — ça crée les tables `waitresses` et `invoices`, active le temps réel, et ajoute un compte de départ (PIN `1234`).
-3. Copie `.env.example` en `.env.local` et renseigne `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (trouvables dans Settings > API du projet Supabase).
-4. `npm run dev` pour lancer l'app.
+Les commandes sont partagées en temps réel entre tous les appareils via
+Supabase.
 
-`.env.local` n'est jamais commité (voir `.gitignore`).
+## Développement
 
----
-
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev          # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copie `.env.example` en `.env.local` et renseigne `VITE_SUPABASE_URL` et
+`VITE_SUPABASE_ANON_KEY` (Settings → API du projet Supabase).
+`.env.local` n'est jamais commité.
+
+## Base de données
+
+Le schéma cible est dans [`supabase/schema.sql`](supabase/schema.sql), à
+exécuter dans l'éditeur SQL sur un projet neuf. Un projet existant applique
+plutôt [`supabase/migration-01-securite.sql`](supabase/migration-01-securite.sql).
+
+Les comptes se créent dans Authentication → Users (cocher *Auto Confirm
+User*), puis leur profil dans `profiles` avec le rôle `serveuse` ou `patron`.
+
+Aucune règle ne permet la suppression d'une facture : une facture encaissée
+ne peut pas disparaître.
+
+## Mise en ligne
+
+L'hébergement est configuré pour Vercel ([`vercel.json`](../vercel.json)) et
+pour Netlify ([`netlify.toml`](../netlify.toml)) — les deux fichiers sont à la
+racine du dépôt, un seul sert selon l'hébergeur choisi.
+
+1. Importer le dépôt GitHub dans l'hébergeur.
+2. Déclarer les deux variables d'environnement `VITE_SUPABASE_URL` et
+   `VITE_SUPABASE_ANON_KEY`. Sans elles, le build échoue volontairement.
+3. Déployer. Chaque `git push` sur `main` redéploie ensuite tout seul.
+
+La configuration renvoie `index.html` sur toute adresse inconnue : sans cela,
+recharger la page sur `/service/home` renverrait une erreur 404.
+
+## Installation sur téléphone
+
+L'application est une PWA : elle s'installe depuis le navigateur, sans
+magasin d'applications. HTTPS est obligatoire, donc l'installation ne
+fonctionne qu'une fois le site en ligne.
+
+- **Android / Chrome** — une bannière d'installation apparaît ; sinon menu ⋮ →
+  *Ajouter à l'écran d'accueil*.
+- **iPhone / Safari** — bouton Partager → *Sur l'écran d'accueil*.
+
+L'app installée ouvre directement `/service`. La session reste ouverte : une
+serveuse ne se connecte qu'une fois par appareil.
+
+Les mises à jour sont automatiques (`registerType: 'autoUpdate'`) : après un
+déploiement, l'app récupère la nouvelle version et l'applique au prochain
+lancement. Aucune réinstallation.
+
+## Limites connues
+
+- L'impression du ticket passe par la fonction d'impression du navigateur.
+  Une imprimante thermique Bluetooth demanderait l'API Web Bluetooth, absente
+  sur iPhone.
+- Une connexion Internet est nécessaire pour envoyer une commande : le cache
+  hors-ligne ne couvre que l'interface.
+- Les photos du projet plafonnent à 678 px de large, d'où des compositions de
+  vignettes plutôt que des photos plein cadre.
