@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, MENU } from '../store';
 import type { MenuItem, OrderItem } from '../store';
@@ -16,6 +16,9 @@ export default function Order() {
   const [selectedSauces, setSelectedSauces] = useState<MenuItem[]>([]);
   const [showComposer, setShowComposer] = useState(false);
   const [notes, setNotes] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const champTable = useRef<HTMLInputElement>(null);
 
   const bases = MENU.filter(m => m.type === 'base');
   const sauces = MENU.filter(m => m.type === 'sauce');
@@ -96,13 +99,23 @@ export default function Order() {
   const total = items.reduce((sum, i) => sum + (i.price * i.quantity), 0);
 
   const handleSave = async () => {
-    if (!table || items.length === 0) {
-      alert("Veuillez renseigner la table et ajouter au moins un plat.");
+    // Le message s'affiche dans le panier, la ou se trouve le bouton : une
+    // alerte obligeait a la fermer puis a retrouver le champ derriere le panier.
+    if (items.length === 0) {
+      setErreur('Ajoutez au moins un article avant d’envoyer la commande.');
       return;
     }
+    if (!table.trim()) {
+      setErreur('Indiquez le numéro de la table.');
+      champTable.current?.focus();
+      return;
+    }
+
+    setErreur(null);
+    setEnvoi(true);
     const inv = {
       id: crypto.randomUUID(),
-      table,
+      table: table.trim(),
       waitress: currentUser || 'Serveuse',
       items,
       total,
@@ -268,11 +281,37 @@ export default function Order() {
       {/* CART OVERLAY */}
       <div className={`bottom-sheet-overlay ${showCart ? 'open' : ''}`} onClick={() => setShowCart(false)} />
       <div className={`bottom-sheet ${showCart ? 'open' : ''}`} style={{ height: '85vh', display: 'flex', flexDirection: 'column' }}>
-        <div className="flex-between" style={{ marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--color-creme-fonce)' }}>
-          <h2 style={{ fontSize: '20px' }}>Table {table || '?'}</h2>
-          <button onClick={() => setShowCart(false)}><X size={24} /></button>
+        <div className="flex-between" style={{ marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '20px' }}>La commande</h2>
+          <button onClick={() => setShowCart(false)} aria-label="Fermer"><X size={24} /></button>
         </div>
-        
+
+        {/* Le numero de table se saisit ici : c'est ici qu'on envoie, donc
+            c'est ici qu'il doit pouvoir etre corrige. */}
+        <div style={{ marginBottom: '20px', paddingBottom: '20px', borderBottom: '1px solid var(--color-creme-fonce)' }}>
+          <label
+            htmlFor="table-panier"
+            style={{ display: 'block', marginBottom: '8px', fontWeight: 600, fontSize: '13px', color: 'var(--color-texte-muted)' }}
+          >
+            Numéro de table
+          </label>
+          <input
+            id="table-panier"
+            ref={champTable}
+            type="text"
+            inputMode="numeric"
+            placeholder="Ex : 04"
+            value={table}
+            aria-invalid={Boolean(erreur && !table.trim())}
+            className={erreur && !table.trim() ? 'champ-erreur' : undefined}
+            onChange={e => {
+              setTable(e.target.value);
+              setErreur(null);
+            }}
+            style={{ fontSize: '18px', fontWeight: 'bold' }}
+          />
+        </div>
+
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {items.length === 0 ? (
             <p style={{ textAlign: 'center', color: 'var(--color-texte-muted)', marginTop: '40px' }}>Commande vide</p>
@@ -299,8 +338,18 @@ export default function Order() {
             <span>Total estimé</span>
             <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-marron)' }}>{total.toLocaleString()} F</span>
           </div>
-          <button onClick={handleSave} className="btn btn-primary btn-block" style={{ padding: '18px', fontSize: '16px' }}>
-            <Send size={20} /> Envoyer la commande
+          {erreur && (
+            <p role="alert" className="commande-erreur">
+              {erreur}
+            </p>
+          )}
+          <button
+            onClick={handleSave}
+            disabled={envoi}
+            className="btn btn-primary btn-block"
+            style={{ padding: '18px', fontSize: '16px', opacity: envoi ? 0.7 : 1 }}
+          >
+            <Send size={20} /> {envoi ? 'Envoi…' : 'Envoyer la commande'}
           </button>
           {/* Le paiement se fait plus tard, depuis l'accueil : la table
               commande, mange, puis regle. */}

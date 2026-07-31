@@ -491,3 +491,34 @@ input:focus, textarea:focus, select:focus {
   color: var(--color-or-clair);
   white-space: nowrap;
 }
+
+/* Message bloquant l'envoi d'une commande, affiche a cote du bouton. */
+.commande-erreur {
+  background: rgba(224, 49, 49, 0.09);
+  border: 1px solid rgba(224, 49, 49, 0.35);
+  color: #b02525;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+/* Champ dont la saisie manque et bloque l'envoi.
+   La bordure passe par la shorthand : la transition declaree plus haut sur
+   `border-color` empeche la longhand de prendre effet sur ces champs. */
+/* Dans un panneau glissant, la transition sur border-color ne progresse
+   jamais : la bordure reste figee sur son ancienne couleur, dans les deux
+   sens. On la desactive pour ces champs. */
+.bottom-sheet input,
+.bottom-sheet textarea,
+.bottom-sheet select {
+  transition: none;
+}
+
+input.champ-erreur,
+input.champ-erreur:focus {
+  border: 2px solid var(--color-rouge);
+  background: rgba(224, 49, 49, 0.04);
+}
