@@ -8,6 +8,8 @@ import Home from './pages/Home';
 import Order from './pages/Order';
 import Checkout from './pages/Checkout';
 import Patron from './pages/Patron';
+import DevisListe from './pages/Devis';
+import DevisEditeur from './pages/DevisEditeur';
 
 function Chargement() {
   return (
@@ -56,6 +58,11 @@ function ServiceApp() {
       <Route path="/order" element={service(<Order />)} />
       <Route path="/order/:id" element={service(<Order />)} />
       <Route path="/checkout/:id" element={service(<Checkout />)} />
+
+      {/* Devis traiteur : accessibles au service comme a la gerante */}
+      <Route path="/devis" element={service(<DevisListe />)} />
+      <Route path="/devis/nouveau" element={service(<DevisEditeur />)} />
+      <Route path="/devis/:id" element={service(<DevisEditeur />)} />
 
       {/* Le tableau de bord se lit sur un ecran large : pas de cadre etroit. */}
       <Route

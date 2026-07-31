@@ -1,7 +1,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
-import { Plus, LogOut, Clock, CheckCircle2, Wallet } from 'lucide-react';
+import { Plus, LogOut, Clock, CheckCircle2, Wallet, FileText } from 'lucide-react';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -22,9 +22,19 @@ export default function Home() {
           <h1 style={{ fontSize: '24px' }}>Bonjour,</h1>
           <p style={{ color: 'var(--color-texte-muted)', fontWeight: 500 }}>{currentUser}</p>
         </div>
-        <button onClick={handleLogout} style={{ padding: '10px', background: 'var(--color-creme-clair)', borderRadius: '50%', border: '1px solid var(--color-creme-fonce)', cursor: 'pointer' }}>
-          <LogOut size={20} color="var(--color-marron)" />
-        </button>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button
+            onClick={() => navigate('/service/devis')}
+            aria-label="Devis traiteur"
+            title="Devis traiteur"
+            style={{ padding: '10px', background: 'var(--color-creme-clair)', borderRadius: '50%', border: '1px solid var(--color-creme-fonce)', cursor: 'pointer' }}
+          >
+            <FileText size={20} color="var(--color-marron)" />
+          </button>
+          <button onClick={handleLogout} aria-label="Se déconnecter" style={{ padding: '10px', background: 'var(--color-creme-clair)', borderRadius: '50%', border: '1px solid var(--color-creme-fonce)', cursor: 'pointer' }}>
+            <LogOut size={20} color="var(--color-marron)" />
+          </button>
+        </div>
       </header>
 
       <section style={{ marginBottom: '40px' }}>

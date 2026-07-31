@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, type Invoice } from '../store';
-import { LogOut } from 'lucide-react';
+import { LogOut, FileText } from 'lucide-react';
 import './Patron.css';
 
 type Periode = 'jour' | 'semaine' | 'mois' | 'tout';
@@ -215,9 +215,14 @@ export default function Patron() {
               <div className="patron-sous-titre">{currentUser}</div>
             </div>
           </div>
-          <button className="patron-deconnexion" onClick={handleLogout}>
-            <LogOut size={15} /> Déconnexion
-          </button>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button className="patron-deconnexion" onClick={() => navigate('/service/devis')}>
+              <FileText size={15} /> Devis
+            </button>
+            <button className="patron-deconnexion" onClick={handleLogout}>
+              <LogOut size={15} /> Déconnexion
+            </button>
+          </div>
         </div>
       </header>
 
