@@ -17,7 +17,7 @@ export default function Nav() {
         {/* Le logo a le texte en blanc : il lui faut un fond sombre pour rester
             lisible sur la barre claire. */}
         <a className="logo-pastille" href="#top" aria-label="La Dose 228 — accueil">
-          <img src="/images/logo/logo-nav.png" alt="La Dose 228" />
+          <img src="/images/logo/logo-complet.png" alt="La Dose 228" />
         </a>
 
         <nav className={`nav-links${open ? ' open' : ''}`}>

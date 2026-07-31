@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&family=Host+Grotesk:wght@400..800&display=swap');
 
 :root {
   /* Charte graphique La Dose 228 */
@@ -36,10 +36,10 @@
   --radius-lg: 20px;
   --radius-full: 9999px;
 
-  /* Font Families */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  /* Familles de caracteres */
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-display: 'Host Grotesk', 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
 }
 
 * {
@@ -272,7 +272,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .logo-pastille-service img {
-  height: 34px;
+  height: 78px;
   width: auto;
   display: block;
 }

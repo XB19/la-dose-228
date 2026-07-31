@@ -26,13 +26,15 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  /* Doit couvrir la hauteur de la barre collante, sinon une ancre atterrit
+     dessous. */
+  scroll-padding-top: 110px;
 }
 
 .vitrine {
   background: var(--papier);
   color: var(--texte);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -67,7 +69,7 @@ html {
 }
 
 .vitrine h1, .vitrine h2, .vitrine h3 {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   color: var(--texte);
   letter-spacing: -0.015em;
@@ -75,7 +77,7 @@ html {
 }
 
 .vitrine .eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -148,7 +150,7 @@ html {
 }
 
 .vitrine .logo {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: 19px;
   letter-spacing: -0.01em;
@@ -160,7 +162,7 @@ html {
 }
 
 .vitrine .logo .badge {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--papier-2);
   background: var(--braise);
@@ -358,7 +360,7 @@ html {
   font-size: 14px;
   margin-bottom: 3px;
   font-weight: 600;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
 }
 
 .vitrine section {
@@ -398,7 +400,7 @@ html {
 }
 
 .vitrine .step-label {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -457,7 +459,7 @@ html {
 }
 
 .vitrine .chip .px {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   opacity: 0.75;
   margin-left: 6px;
@@ -498,7 +500,7 @@ html {
   background: var(--papier-2);
   border: 1px solid var(--ligne);
   padding: 30px 26px 34px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .vitrine .ticket::after {
@@ -654,7 +656,7 @@ html {
 }
 
 .vitrine .menu-photo-cap .name {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 22px;
   margin-bottom: 4px;
@@ -667,7 +669,7 @@ html {
 }
 
 .vitrine .menu-photo-cap .price {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   color: var(--or);
   font-weight: 600;
   margin-top: 10px;
@@ -748,7 +750,7 @@ html {
 }
 
 .vitrine .dish-row .tag {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   padding: 3px 8px;
   border-radius: 3px;
@@ -760,7 +762,7 @@ html {
 }
 
 .vitrine .price-col {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   color: var(--braise);
   font-size: 15px;
@@ -804,7 +806,7 @@ html {
 
 .vitrine .weekend-badge {
   display: inline-block;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -846,7 +848,7 @@ html {
   color: var(--texte-clair);
   font-size: 18px;
   margin-bottom: 8px;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
 }
 
 .vitrine .we-card p {
@@ -899,7 +901,7 @@ html {
 .vitrine .steps-mini strong {
   display: block;
   color: var(--texte);
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
   font-size: 15.5px;
   font-weight: 700;
 }
@@ -989,7 +991,7 @@ html {
 }
 
 .vitrine .qr-mock .table-num {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0.08em;
@@ -1008,7 +1010,7 @@ html {
 }
 
 .vitrine .salle-item .idx {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   color: var(--braise);
   font-weight: 600;
   font-size: 14px;
@@ -1076,7 +1078,7 @@ html {
 }
 
 .vitrine .pay-badge {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
   padding: 6px 12px;
@@ -1118,7 +1120,7 @@ html {
 
 .vitrine footer h4 {
   color: var(--texte-clair);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1367,7 +1369,7 @@ html {
 .vitrine .cat-tile-label {
   position: relative;
   z-index: 2;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15.5px;
   color: var(--texte-clair);
@@ -1445,7 +1447,7 @@ html {
 }
 
 .vitrine .dish-card-price {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 14.5px;
   color: var(--braise);
@@ -1599,18 +1601,18 @@ html {
 }
 
 .vitrine .logo-pastille img {
-  height: 26px;
+  height: 52px;
   width: auto;
   display: block;
 }
 
 @media (max-width: 680px) {
   .vitrine .logo-pastille {
-    padding: 7px 11px;
+    padding: 7px 12px;
   }
 
   .vitrine .logo-pastille img {
-    height: 21px;
+    height: 40px;
   }
 }
 
@@ -1695,7 +1697,7 @@ html {
 /* L'etiquette (« populaire », « spécialité ») vit desormais dans les cartes
    de plat : la regle d'origine ne visait que l'ancienne liste .dish-row. */
 .vitrine .dish-card-body .tag {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   padding: 3px 8px;
   border-radius: 3px;

@@ -40,7 +40,7 @@ export default function Login() {
         {/* Le logo a l'encre blanche : il lui faut un fond sombre pour rester
             lisible sur le creme de l'application. */}
         <div className="logo-pastille-service">
-          <img src="/images/logo/logo-nav.png" alt="La Dose 228" />
+          <img src="/images/logo/logo-complet.png" alt="La Dose 228" />
         </div>
         <p style={{ color: 'var(--color-texte-muted)', marginTop: '14px' }}>
           Espace service
