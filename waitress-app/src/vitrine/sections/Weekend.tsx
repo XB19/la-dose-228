@@ -3,7 +3,6 @@ import { WEEKEND } from '../data';
 export default function Weekend() {
   return (
     <section id="weekend" className="weekend">
-      <div className="weekend-photo" role="img" aria-label="Braises et fumée" />
       <div className="wrap">
         <div className="section-head">
           <span className="weekend-badge">Rien que le week-end</span>
