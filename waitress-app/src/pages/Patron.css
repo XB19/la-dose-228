@@ -143,6 +143,10 @@
   border: 1px solid var(--p-bord);
   border-radius: 11px;
   padding: 22px 24px;
+  /* Sans cela, un element de grille s'elargit pour contenir son contenu :
+     le graphique a largeur minimale poussait la carte au-dela de l'ecran
+     au lieu de defiler dans sa propre zone. */
+  min-width: 0;
 }
 
 .patron-carte-titre {
@@ -452,4 +456,107 @@
 .patron-aucun-action {
   margin-top: 16px;
   border: 1px solid var(--p-bord);
+}
+
+/* ---------- Telephone ----------
+   La gerante consulte depuis son telephone : c'est la taille de reference,
+   pas une adaptation secondaire. */
+@media (max-width: 620px) {
+  .patron-wrap {
+    padding: 0 16px;
+  }
+
+  .patron-header {
+    padding: 12px 0;
+    margin-bottom: 18px;
+  }
+
+  /* le libelle des boutons sortait du bandeau : seule l'icone reste */
+  .patron-btn-texte {
+    display: none;
+  }
+
+  .patron-deconnexion {
+    padding: 10px;
+  }
+
+  .patron-titre {
+    font-size: 14px;
+  }
+
+  .patron-logo {
+    padding: 7px 11px;
+  }
+
+  .patron-logo img {
+    height: 19px;
+  }
+
+  /* les quatre filtres se repliaient sur deux lignes : ils defilent */
+  .patron-filtres {
+    width: auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .patron-filtres::-webkit-scrollbar {
+    display: none;
+  }
+
+  .patron-carte {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Deux colonnes plutot qu'une seule : empilees, les quatre indicateurs
+     repoussaient les graphiques loin sous la ligne de flottaison. */
+  .patron-tete {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .patron-tete > .patron-carte:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .patron-grille {
+    gap: 10px;
+  }
+
+  .patron-hero {
+    font-size: 38px;
+  }
+
+  .patron-hero-unite {
+    font-size: 18px;
+  }
+
+  .patron-valeur {
+    font-size: 22px;
+  }
+
+  .patron-etiquette,
+  .patron-appui {
+    font-size: 11.5px;
+  }
+
+  /* Reduit a la largeur d'un telephone, le graphique donnait des barres de
+     neuf pixels et des graduations illisibles : il garde ses proportions et
+     se parcourt du doigt. */
+  .patron-zone-graphique {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+
+  .patron-zone-graphique .patron-svg {
+    min-width: 460px;
+  }
+
+  .patron-legende {
+    gap: 12px;
+  }
 }

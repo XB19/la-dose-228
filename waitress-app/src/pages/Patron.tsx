@@ -215,11 +215,20 @@ export default function Patron() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
-            <button className="patron-deconnexion" onClick={() => navigate('/service/devis')}>
-              <FileText size={15} /> Devis
+            {/* Le libelle s'efface sur petit ecran : l'en-tete debordait. */}
+            <button
+              className="patron-deconnexion"
+              onClick={() => navigate('/service/devis')}
+              aria-label="Devis traiteur"
+            >
+              <FileText size={15} /> <span className="patron-btn-texte">Devis</span>
             </button>
-            <button className="patron-deconnexion" onClick={handleLogout}>
-              <LogOut size={15} /> Déconnexion
+            <button
+              className="patron-deconnexion"
+              onClick={handleLogout}
+              aria-label="Se déconnecter"
+            >
+              <LogOut size={15} /> <span className="patron-btn-texte">Déconnexion</span>
             </button>
           </div>
         </div>
