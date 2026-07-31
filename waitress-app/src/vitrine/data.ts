@@ -36,13 +36,9 @@ export const SAUCES: Option[] = [
 
 export const MAX_SAUCES = 2;
 
-export type Categorie =
-  | 'Tout'
-  | 'Spaghettis'
-  | 'Salades'
-  | 'Sauces'
-  | 'Grillades'
-  | 'Boissons';
+// Les boissons ne figurent pas sur le site : la carte en ligne sert a donner
+// envie et a faire commander un plat. Seule l'app des serveuses les propose.
+export type Categorie = 'Tout' | 'Spaghettis' | 'Salades' | 'Sauces' | 'Grillades';
 
 export interface CategorieTuile {
   nom: Exclude<Categorie, 'Tout'>;
@@ -54,7 +50,6 @@ export const TUILES: CategorieTuile[] = [
   { nom: 'Salades', image: '/images/plats/salade.jpg' },
   { nom: 'Sauces', image: '/images/sauces/fetri.jpg' },
   { nom: 'Grillades', image: '/images/plats/grillade.jpg' },
-  { nom: 'Boissons' },
 ];
 
 /** Declinaison d'un plat : meme photo, prix differents. */
@@ -126,21 +121,6 @@ export const DISHES: Dish[] = [
     price: 3500,
     categorie: 'Grillades',
     thumb: '/images/plats/grillade.jpg',
-  },
-  {
-    name: 'Boissons',
-    desc: 'Servies bien fraîches.',
-    categorie: 'Boissons',
-    variantes: [
-      { name: 'Malta', price: 500 },
-      { name: 'Cocktail', price: 500 },
-      { name: 'XXL', price: 500 },
-      { name: 'Pils', price: 600 },
-      { name: 'Lager', price: 600 },
-      { name: 'Beaufort', price: 600 },
-      { name: 'Eku', price: 800 },
-      { name: 'Awooyo', price: 800 },
-    ],
   },
 ];
 
