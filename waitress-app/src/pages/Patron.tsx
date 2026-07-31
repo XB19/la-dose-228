@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, type Invoice } from '../store';
 import { LogOut, FileText } from 'lucide-react';
+import { nombre as fcfa } from '../lib/format';
 import './Patron.css';
 
 type Periode = 'jour' | 'semaine' | 'mois' | 'tout';
@@ -24,8 +25,6 @@ const COULEUR_MODE: Record<string, string> = {
 };
 
 const MESURE = '#2a78d6';
-
-const fcfa = (n: number) => n.toLocaleString('fr-FR');
 
 /** Debut de la periode, en heure locale. null = depuis toujours. */
 function debutDe(periode: Periode): Date | null {
@@ -282,278 +281,304 @@ export default function Patron() {
               </div>
             </div>
 
-            <div className="patron-grille">
-              {/* Tendance des recettes */}
-              <div className="patron-carte">
-                <h2 className="patron-carte-titre">Recettes</h2>
-                <div className="patron-carte-note">
-                  {periode === 'jour' ? 'Par heure de service' : 'Par jour, en FCFA'}
-                </div>
-
-                {maxSeau === 0 ? (
-                  <div className="patron-vide">
-                    Aucun encaissement sur cette période.
-                  </div>
-                ) : (
-                  <div className="patron-zone-graphique">
-                    <svg
-                      className="patron-svg"
-                      viewBox={`0 0 ${L} ${H}`}
-                      role="img"
-                      aria-label={`Recettes par ${periode === 'jour' ? 'heure' : 'jour'}`}
-                      onMouseLeave={() => setSurvol(null)}
-                    >
-                      {/* Graduations : traits pleins d'un ton au-dessus du fond */}
-                      {ticks.map(t => (
-                        <g key={t}>
-                          <line
-                            x1={marge.gauche}
-                            x2={L - marge.droite}
-                            y1={y(t)}
-                            y2={y(t)}
-                            stroke="var(--p-grille)"
-                            strokeWidth="1"
-                          />
-                          <text
-                            x={marge.gauche - 10}
-                            y={y(t) + 4}
-                            textAnchor="end"
-                            fontSize="11"
-                            fill="var(--p-ink-muted)"
-                            style={{ fontVariantNumeric: 'tabular-nums' }}
-                          >
-                            {t >= 1000 ? `${t / 1000}k` : t}
-                          </text>
-                        </g>
-                      ))}
-
-                      {stats.seaux.map((s, i) => {
-                        const cx = marge.gauche + largeurBande * i + largeurBande / 2;
-                        const hauteur = Math.max(0, marge.haut + hauteurTrace - y(s.total));
-                        const pas = Math.ceil(stats.seaux.length / 10);
-                        return (
-                          <g key={s.cle}>
-                            {/* cible de survol plus large que la barre */}
-                            <rect
-                              x={cx - largeurBande / 2}
-                              y={marge.haut}
-                              width={largeurBande}
-                              height={hauteurTrace}
-                              fill="transparent"
-                              onMouseEnter={() => setSurvol(i)}
-                            />
-                            {s.total > 0 && (
-                              <path
-                                d={colonne(
-                                  cx - largeurBarre / 2,
-                                  y(s.total),
-                                  largeurBarre,
-                                  hauteur
-                                )}
-                                fill={MESURE}
-                                opacity={survol === null || survol === i ? 1 : 0.45}
-                                pointerEvents="none"
-                              />
-                            )}
-                            {i % pas === 0 && (
-                              <text
-                                x={cx}
-                                y={H - 10}
-                                textAnchor="middle"
-                                fontSize="11"
-                                fill="var(--p-ink-muted)"
-                              >
-                                {s.etiquette}
-                              </text>
-                            )}
-                          </g>
-                        );
-                      })}
-
-                      <line
-                        x1={marge.gauche}
-                        x2={L - marge.droite}
-                        y1={marge.haut + hauteurTrace}
-                        y2={marge.haut + hauteurTrace}
-                        stroke="var(--p-axe)"
-                        strokeWidth="1"
-                      />
-                    </svg>
-
-                    {survol !== null && stats.seaux[survol] && (
-                      <div
-                        className="patron-infobulle"
-                        style={{
-                          left: `${((marge.gauche + largeurBande * survol + largeurBande / 2) / L) * 100}%`,
-                          top: `${(y(stats.seaux[survol].total) / H) * 100}%`,
-                        }}
-                      >
-                        <div className="patron-infobulle-libelle">
-                          {stats.seaux[survol].etiquette} ·{' '}
-                          {stats.seaux[survol].nb} facture
-                          {stats.seaux[survol].nb > 1 ? 's' : ''}
-                        </div>
-                        <div className="patron-infobulle-valeur">
-                          {fcfa(stats.seaux[survol].total)} FCFA
-                        </div>
-                      </div>
-                    )}
-                  </div>
+            {stats.nb === 0 ? (
+              /* Quatre cartes repetant le meme « aucun encaissement » occupaient
+                 tout l'ecran sans rien apprendre : un seul message, qui dit quoi
+                 faire, remplace l'ensemble tant qu'il n'y a rien a montrer. */
+              <div className="patron-carte patron-aucun">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 3v16.5A1.5 1.5 0 0 0 4.5 21H21" />
+                  <path d="M7 15l3.5-4 3 2.5L18 8" />
+                </svg>
+                <h2>Rien d'encaissé {periode === 'jour' ? "aujourd'hui" : 'sur cette période'}</h2>
+                <p>
+                  {stats.attente.length > 0
+                    ? `${stats.attente.length} table${stats.attente.length > 1 ? 's sont ouvertes' : ' est ouverte'} : les chiffres apparaîtront dès le premier encaissement.`
+                    : 'Les recettes, la répartition par mode de paiement et la part de chaque serveuse s’afficheront ici dès la première facture réglée.'}
+                </p>
+                {periode !== 'tout' && (
+                  <button className="patron-filtre patron-aucun-action" onClick={() => setPeriode('tout')}>
+                    Voir depuis le début
+                  </button>
                 )}
               </div>
+            ) : (
+              <>
+            <div className="patron-grille">
+                {/* Tendance des recettes */}
+                <div className="patron-carte">
+                  <h2 className="patron-carte-titre">Recettes</h2>
+                  <div className="patron-carte-note">
+                    {periode === 'jour' ? 'Par heure de service' : 'Par jour, en FCFA'}
+                  </div>
 
-              {/* Repartition par mode de paiement */}
-              <div className="patron-carte">
-                <h2 className="patron-carte-titre">Modes de paiement</h2>
-                <div className="patron-carte-note">Part des recettes encaissées</div>
-
-                {totalModes === 0 ? (
-                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
-                ) : (
-                  <>
-                    <svg
-                      className="patron-svg"
-                      viewBox="0 0 320 34"
-                      role="img"
-                      aria-label="Répartition par mode de paiement"
-                    >
-                      {(() => {
-                        let x = 0;
-                        return stats.parMode.map(([mode, v], i) => {
-                          const largeur = (v.total / totalModes) * 320;
-                          // 2px de fond separent les segments, sans contour
-                          const utile = Math.max(
-                            0,
-                            largeur - (i < stats.parMode.length - 1 ? 2 : 0)
-                          );
-                          const rect = (
-                            <rect
-                              key={mode}
-                              x={x}
-                              y={0}
-                              width={utile}
-                              height={34}
-                              rx="3"
-                              fill={COULEUR_MODE[mode]}
+                  {maxSeau === 0 ? (
+                    <div className="patron-vide">
+                      Aucun encaissement sur cette période.
+                    </div>
+                  ) : (
+                    <div className="patron-zone-graphique">
+                      <svg
+                        className="patron-svg"
+                        viewBox={`0 0 ${L} ${H}`}
+                        role="img"
+                        aria-label={`Recettes par ${periode === 'jour' ? 'heure' : 'jour'}`}
+                        onMouseLeave={() => setSurvol(null)}
+                      >
+                        {/* Graduations : traits pleins d'un ton au-dessus du fond */}
+                        {ticks.map(t => (
+                          <g key={t}>
+                            <line
+                              x1={marge.gauche}
+                              x2={L - marge.droite}
+                              y1={y(t)}
+                              y2={y(t)}
+                              stroke="var(--p-grille)"
+                              strokeWidth="1"
                             />
-                          );
-                          x += largeur;
-                          return rect;
-                        });
-                      })()}
-                    </svg>
+                            <text
+                              x={marge.gauche - 10}
+                              y={y(t) + 4}
+                              textAnchor="end"
+                              fontSize="11"
+                              fill="var(--p-ink-muted)"
+                              style={{ fontVariantNumeric: 'tabular-nums' }}
+                            >
+                              {t >= 1000 ? `${t / 1000}k` : t}
+                            </text>
+                          </g>
+                        ))}
 
-                    <div className="patron-legende">
-                      {stats.parMode.map(([mode, v]) => (
-                        <span className="patron-legende-item" key={mode}>
-                          <span
-                            className="patron-puce"
-                            style={{ background: COULEUR_MODE[mode] }}
-                          />
-                          {mode}
-                          <span className="patron-legende-valeur">
-                            {Math.round((v.total / totalModes) * 100)}%
+                        {stats.seaux.map((s, i) => {
+                          const cx = marge.gauche + largeurBande * i + largeurBande / 2;
+                          const hauteur = Math.max(0, marge.haut + hauteurTrace - y(s.total));
+                          const pas = Math.ceil(stats.seaux.length / 10);
+                          return (
+                            <g key={s.cle}>
+                              {/* cible de survol plus large que la barre */}
+                              <rect
+                                x={cx - largeurBande / 2}
+                                y={marge.haut}
+                                width={largeurBande}
+                                height={hauteurTrace}
+                                fill="transparent"
+                                onMouseEnter={() => setSurvol(i)}
+                              />
+                              {s.total > 0 && (
+                                <path
+                                  d={colonne(
+                                    cx - largeurBarre / 2,
+                                    y(s.total),
+                                    largeurBarre,
+                                    hauteur
+                                  )}
+                                  fill={MESURE}
+                                  opacity={survol === null || survol === i ? 1 : 0.45}
+                                  pointerEvents="none"
+                                />
+                              )}
+                              {i % pas === 0 && (
+                                <text
+                                  x={cx}
+                                  y={H - 10}
+                                  textAnchor="middle"
+                                  fontSize="11"
+                                  fill="var(--p-ink-muted)"
+                                >
+                                  {s.etiquette}
+                                </text>
+                              )}
+                            </g>
+                          );
+                        })}
+
+                        <line
+                          x1={marge.gauche}
+                          x2={L - marge.droite}
+                          y1={marge.haut + hauteurTrace}
+                          y2={marge.haut + hauteurTrace}
+                          stroke="var(--p-axe)"
+                          strokeWidth="1"
+                        />
+                      </svg>
+
+                      {survol !== null && stats.seaux[survol] && (
+                        <div
+                          className="patron-infobulle"
+                          style={{
+                            left: `${((marge.gauche + largeurBande * survol + largeurBande / 2) / L) * 100}%`,
+                            top: `${(y(stats.seaux[survol].total) / H) * 100}%`,
+                          }}
+                        >
+                          <div className="patron-infobulle-libelle">
+                            {stats.seaux[survol].etiquette} ·{' '}
+                            {stats.seaux[survol].nb} facture
+                            {stats.seaux[survol].nb > 1 ? 's' : ''}
+                          </div>
+                          <div className="patron-infobulle-valeur">
+                            {fcfa(stats.seaux[survol].total)} FCFA
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Repartition par mode de paiement */}
+                <div className="patron-carte">
+                  <h2 className="patron-carte-titre">Modes de paiement</h2>
+                  <div className="patron-carte-note">Part des recettes encaissées</div>
+
+                  {totalModes === 0 ? (
+                    <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                  ) : (
+                    <>
+                      <svg
+                        className="patron-svg"
+                        viewBox="0 0 320 34"
+                        role="img"
+                        aria-label="Répartition par mode de paiement"
+                      >
+                        {(() => {
+                          let x = 0;
+                          return stats.parMode.map(([mode, v], i) => {
+                            const largeur = (v.total / totalModes) * 320;
+                            // 2px de fond separent les segments, sans contour
+                            const utile = Math.max(
+                              0,
+                              largeur - (i < stats.parMode.length - 1 ? 2 : 0)
+                            );
+                            const rect = (
+                              <rect
+                                key={mode}
+                                x={x}
+                                y={0}
+                                width={utile}
+                                height={34}
+                                rx="3"
+                                fill={COULEUR_MODE[mode]}
+                              />
+                            );
+                            x += largeur;
+                            return rect;
+                          });
+                        })()}
+                      </svg>
+
+                      <div className="patron-legende">
+                        {stats.parMode.map(([mode, v]) => (
+                          <span className="patron-legende-item" key={mode}>
+                            <span
+                              className="patron-puce"
+                              style={{ background: COULEUR_MODE[mode] }}
+                            />
+                            {mode}
+                            <span className="patron-legende-valeur">
+                              {Math.round((v.total / totalModes) * 100)}%
+                            </span>
                           </span>
-                        </span>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="patron-grille">
+                {/* Derniers encaissements — la vue tableau des donnees */}
+                <div className="patron-carte">
+                  <h2 className="patron-carte-titre">Derniers encaissements</h2>
+                  <div className="patron-carte-note">
+                    {stats.dernieres.length} facture
+                    {stats.dernieres.length > 1 ? 's' : ''} affichée
+                    {stats.dernieres.length > 1 ? 's' : ''}
+                  </div>
+
+                  {stats.dernieres.length === 0 ? (
+                    <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                  ) : (
+                    <div className="patron-tableau-cadre">
+                      <table className="patron-tableau">
+                        <thead>
+                          <tr>
+                            <th>Table</th>
+                            <th>Serveuse</th>
+                            <th>Paiement</th>
+                            <th>Heure</th>
+                            <th className="col-nombre">Montant</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {stats.dernieres.map(inv => (
+                            <tr key={inv.id}>
+                              <td>{inv.table}</td>
+                              <td>{inv.waitress}</td>
+                              <td>
+                                <span className="patron-jeton">
+                                  <span
+                                    className="patron-puce"
+                                    style={{
+                                      background:
+                                        COULEUR_MODE[inv.paymentMethod ?? 'Non précisé'],
+                                    }}
+                                  />
+                                  {inv.paymentMethod ?? '—'}
+                                </span>
+                              </td>
+                              <td>
+                                {new Date(inv.paidAt ?? inv.createdAt).toLocaleString('fr-FR', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </td>
+                              <td className="col-nombre">{fcfa(inv.total)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* Par serveuse — une seule mesure, donc une seule teinte */}
+                <div className="patron-carte">
+                  <h2 className="patron-carte-titre">Par serveuse</h2>
+                  <div className="patron-carte-note">Recettes encaissées, en FCFA</div>
+
+                  {stats.parServeuse.length === 0 ? (
+                    <div className="patron-vide">Aucun encaissement sur cette période.</div>
+                  ) : (
+                    <div className="patron-barres">
+                      {stats.parServeuse.map(([nom, v]) => (
+                        <div key={nom}>
+                          <div className="patron-barre-tete">
+                            <span className="patron-barre-nom">{nom}</span>
+                            <span className="patron-barre-valeur">{fcfa(v.total)}</span>
+                          </div>
+                          <div className="patron-barre-piste">
+                            <div
+                              className="patron-barre-remplissage"
+                              style={{
+                                width: `${maxServeuse ? (v.total / maxServeuse) * 100 : 0}%`,
+                              }}
+                            />
+                          </div>
+                          <div className="patron-barre-note">
+                            {v.nb} facture{v.nb > 1 ? 's' : ''} ·{' '}
+                            {stats.ca ? Math.round((v.total / stats.ca) * 100) : 0}% des
+                            recettes
+                          </div>
+                        </div>
                       ))}
                     </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="patron-grille">
-              {/* Derniers encaissements — la vue tableau des donnees */}
-              <div className="patron-carte">
-                <h2 className="patron-carte-titre">Derniers encaissements</h2>
-                <div className="patron-carte-note">
-                  {stats.dernieres.length} facture
-                  {stats.dernieres.length > 1 ? 's' : ''} affichée
-                  {stats.dernieres.length > 1 ? 's' : ''}
+                  )}
                 </div>
-
-                {stats.dernieres.length === 0 ? (
-                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
-                ) : (
-                  <div className="patron-tableau-cadre">
-                    <table className="patron-tableau">
-                      <thead>
-                        <tr>
-                          <th>Table</th>
-                          <th>Serveuse</th>
-                          <th>Paiement</th>
-                          <th>Heure</th>
-                          <th className="col-nombre">Montant</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {stats.dernieres.map(inv => (
-                          <tr key={inv.id}>
-                            <td>{inv.table}</td>
-                            <td>{inv.waitress}</td>
-                            <td>
-                              <span className="patron-jeton">
-                                <span
-                                  className="patron-puce"
-                                  style={{
-                                    background:
-                                      COULEUR_MODE[inv.paymentMethod ?? 'Non précisé'],
-                                  }}
-                                />
-                                {inv.paymentMethod ?? '—'}
-                              </span>
-                            </td>
-                            <td>
-                              {new Date(inv.paidAt ?? inv.createdAt).toLocaleString('fr-FR', {
-                                day: '2-digit',
-                                month: '2-digit',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </td>
-                            <td className="col-nombre">{fcfa(inv.total)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
               </div>
+              </>
+            )}
 
-              {/* Par serveuse — une seule mesure, donc une seule teinte */}
-              <div className="patron-carte">
-                <h2 className="patron-carte-titre">Par serveuse</h2>
-                <div className="patron-carte-note">Recettes encaissées, en FCFA</div>
-
-                {stats.parServeuse.length === 0 ? (
-                  <div className="patron-vide">Aucun encaissement sur cette période.</div>
-                ) : (
-                  <div className="patron-barres">
-                    {stats.parServeuse.map(([nom, v]) => (
-                      <div key={nom}>
-                        <div className="patron-barre-tete">
-                          <span className="patron-barre-nom">{nom}</span>
-                          <span className="patron-barre-valeur">{fcfa(v.total)}</span>
-                        </div>
-                        <div className="patron-barre-piste">
-                          <div
-                            className="patron-barre-remplissage"
-                            style={{
-                              width: `${maxServeuse ? (v.total / maxServeuse) * 100 : 0}%`,
-                            }}
-                          />
-                        </div>
-                        <div className="patron-barre-note">
-                          {v.nb} facture{v.nb > 1 ? 's' : ''} ·{' '}
-                          {stats.ca ? Math.round((v.total / stats.ca) * 100) : 0}% des
-                          recettes
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
           </>
         )}
       </div>
