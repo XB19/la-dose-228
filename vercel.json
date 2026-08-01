@@ -5,7 +5,6 @@
   "outputDirectory": "waitress-app/dist",
   "rewrites": [
     {
-      "comment": "Application a page unique : toute adresse inconnue rend index.html, sinon un rechargement sur /service/home renverrait une erreur 404.",
       "source": "/((?!assets/|images/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
@@ -21,7 +20,6 @@
       ]
     },
     {
-      "comment": "Le service worker doit etre revalide a chaque fois, sinon les serveuses resteraient sur une ancienne version.",
       "source": "/sw.js",
       "headers": [
         {
