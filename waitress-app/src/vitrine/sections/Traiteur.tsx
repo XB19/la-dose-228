@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { CONTACT } from '../data';
+import { CONTACT, TYPES_EVENEMENT } from '../data';
 import { supabase } from '../../lib/supabaseClient';
 
-const TYPES = ['Anniversaire', 'Baptême', 'Mariage', 'Entreprise', 'Autre'];
+interface Props {
+  type: string;
+  setType: (t: string) => void;
+  personnes: string;
+  setPersonnes: (p: string) => void;
+}
 
-export default function Traiteur() {
-  const [type, setType] = useState(TYPES[0]);
-  const [personnes, setPersonnes] = useState('');
+export default function Traiteur({ type, setType, personnes, setPersonnes }: Props) {
   const [date, setDate] = useState('');
   const [tel, setTel] = useState('');
   const [plats, setPlats] = useState('');
@@ -65,102 +68,100 @@ export default function Traiteur() {
   };
 
   return (
-    <section id="traiteur">
-      <div className="wrap traiteur">
-        <div className="traiteur-info">
-          <div className="eyebrow">Événements</div>
+    <section id="traiteur" className="v-section v-section-douce">
+      <div className="v-wrap v-duo">
+        <div>
+          <p className="v-surtitre">Traiteur</p>
           <h2>Un anniversaire, un baptême, un événement d'entreprise ?</h2>
-          <p>
+          <p className="v-entete-texte">
             Décrivez votre événement, on vous recontacte avec un devis détaillé.
           </p>
-          <ul className="steps-mini">
+          <ol className="v-etapes">
             <li>
-              <strong>1. Demande</strong>Vous remplissez le formulaire ci-contre.
+              <strong>Demande</strong>Vous remplissez le formulaire.
             </li>
             <li>
-              <strong>2. Devis</strong>On vous répond par WhatsApp ou par téléphone.
+              <strong>Devis</strong>On vous répond par WhatsApp ou par téléphone.
             </li>
             <li>
-              <strong>3. Confirmation</strong>Vous validez par échange direct.
+              <strong>Confirmation</strong>Vous validez par échange direct.
             </li>
             <li>
-              <strong>4. Jour J</strong>Suivi jusqu'à la livraison ou le retrait.
+              <strong>Jour J</strong>Suivi jusqu'à la livraison ou le retrait.
             </li>
-          </ul>
+          </ol>
         </div>
 
-        <form className="form-card" onSubmit={handleSubmit}>
-          <div className="form-row">
-            <div className="field">
-              <label htmlFor="type">Type d'événement</label>
-              <select id="type" value={type} onChange={e => setType(e.target.value)}>
-                {TYPES.map(t => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="personnes">Nombre de personnes</label>
-              <input
-                id="personnes"
-                type="number"
-                min="1"
-                max="10000"
-                placeholder="ex : 40"
-                value={personnes}
-                onChange={e => setPersonnes(e.target.value)}
-              />
-            </div>
+        <form className="v-formulaire" onSubmit={handleSubmit}>
+          <div className="v-champ">
+            <label htmlFor="type">Type d'événement</label>
+            <select id="type" className="v-saisie" value={type} onChange={e => setType(e.target.value)}>
+              {TYPES_EVENEMENT.map(t => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <div className="v-champ">
+            <label htmlFor="personnes">Nombre de personnes</label>
+            <input
+              className="v-saisie"
+              id="personnes"
+              type="number"
+              min="1"
+              max="10000"
+              placeholder="ex : 40"
+              value={personnes}
+              onChange={e => setPersonnes(e.target.value)}
+            />
           </div>
 
-          <div className="form-row">
-            <div className="field">
-              <label htmlFor="date">Date souhaitée</label>
-              <input
-                id="date"
-                type="date"
-                value={date}
-                onChange={e => setDate(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="tel">Téléphone *</label>
-              <input
-                id="tel"
-                type="tel"
-                required
-                placeholder="+228 .."
-                value={tel}
-                onChange={e => setTel(e.target.value)}
-              />
-            </div>
+          <div className="v-champ">
+            <label htmlFor="date">Date souhaitée</label>
+            <input
+              className="v-saisie"
+              id="date"
+              type="date"
+              value={date}
+              onChange={e => setDate(e.target.value)}
+            />
+          </div>
+          <div className="v-champ">
+            <label htmlFor="tel">Téléphone *</label>
+            <input
+              className="v-saisie"
+              id="tel"
+              type="tel"
+              required
+              placeholder="+228 .."
+              value={tel}
+              onChange={e => setTel(e.target.value)}
+            />
           </div>
 
-          <div className="form-row">
-            <div className="field full">
-              <label htmlFor="plats">Plats souhaités</label>
-              <textarea
-                id="plats"
-                placeholder="ex : grillades, spaghetti, sauce arachide..."
-                value={plats}
-                onChange={e => setPlats(e.target.value)}
-              />
-            </div>
+          <div className="v-champ v-champ-large">
+            <label htmlFor="plats">Plats souhaités</label>
+            <textarea
+              className="v-saisie"
+              id="plats"
+              placeholder="ex : grillades, spaghetti, sauce arachide..."
+              value={plats}
+              onChange={e => setPlats(e.target.value)}
+            />
           </div>
 
           {erreur && (
-            <p className="form-erreur" role="alert">
+            <p className="v-message v-message-erreur" role="alert">
               {erreur}
             </p>
           )}
 
           {envoye && (
-            <p className="form-succes" role="status">
+            <p className="v-message v-message-succes" role="status">
               Demande bien reçue — on vous recontacte au {tel.trim()}.
             </p>
           )}
 
-          <button className="btn btn-primary btn-block" type="submit" disabled={enCours}>
+          <button className="v-btn v-btn-plein v-btn-large" type="submit" disabled={enCours}>
             {enCours ? 'Envoi…' : 'Demander un devis'}
           </button>
         </form>

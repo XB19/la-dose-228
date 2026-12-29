@@ -1,23 +1,19 @@
 import { useState } from 'react';
-import { BASES, SAUCES, MAX_SAUCES, CONTACT, type Option } from '../data';
+import { Check } from 'lucide-react';
+import Entete from './Entete';
+import { BASES, SAUCES, CONTACT, formatPrix, type Option } from '../data';
 
-export default function Composer() {
-  const [base, setBase] = useState<Option | null>(null);
-  const [sauces, setSauces] = useState<Option[]>([]);
+interface Props {
+  base: Option | null;
+  setBase: (o: Option) => void;
+  sauces: Option[];
+  toggleSauce: (o: Option) => void;
+}
+
+export default function Composer({ base, setBase, sauces, toggleSauce }: Props) {
   const [obs, setObs] = useState('');
   const [sent, setSent] = useState(false);
-
-  const toggleSauce = (sauce: Option) => {
-    setSent(false);
-    setSauces(prev => {
-      if (prev.some(s => s.name === sauce.name)) {
-        return prev.filter(s => s.name !== sauce.name);
-      }
-      // au-delà de deux sauces, la plus ancienne laisse la place
-      const next = prev.length >= MAX_SAUCES ? prev.slice(1) : prev;
-      return [...next, sauce];
-    });
-  };
+  const [erreur, setErreur] = useState(false);
 
   const total =
     (base?.price ?? 0) + sauces.reduce((sum, s) => sum + s.price, 0);
@@ -25,7 +21,7 @@ export default function Composer() {
 
   const handleSend = () => {
     if (!base) {
-      alert('Choisissez au moins une base pour continuer.');
+      setErreur(true);
       return;
     }
     const lignes = [
@@ -45,73 +41,66 @@ export default function Composer() {
   };
 
   return (
-    <section id="composer">
-      <div className="wrap">
-        <div className="section-head">
-          <div className="eyebrow">Comme à la maison</div>
-          <h2>Composez votre plat</h2>
-          <p>
-            Choisissez votre base, puis une ou plusieurs sauces. Le ticket se
-            remplit en direct, à côté.
-          </p>
-        </div>
+    <section id="composer" className="v-section v-section-douce">
+      <div className="v-wrap">
+        <Entete surtitre="Comme à la maison" titre="Composez votre plat">
+          Un accompagnement, une ou deux sauces, et la commande part sur WhatsApp.
+        </Entete>
 
-        <div className="composer">
-          <div>
-            <div className="step-label">
-              <span className="num">1</span> Choisissez votre accompagnement
-            </div>
-            <div className="chip-row">
-              {BASES.map(b => (
-                <button
-                  key={b.name}
-                  className={`chip base${base?.name === b.name ? ' active' : ''}`}
-                  aria-pressed={base?.name === b.name}
-                  title={b.hint}
-                  onClick={() => {
-                    setBase(b);
-                    setSent(false);
-                  }}
-                >
-                  {b.name}
-                  {b.hint && <span className="chip-hint">{b.hint}</span>}
-                  <span className="px">{b.price.toLocaleString('fr-FR')}F</span>
-                </button>
-              ))}
-            </div>
+        <div className="v-composer">
+          <div className="v-composer-choix">
+            <fieldset>
+              <legend>Votre accompagnement</legend>
+              <div className="v-choix">
+                {BASES.map(b => (
+                  <button
+                    key={b.name}
+                    type="button"
+                    className="v-option"
+                    aria-pressed={base?.name === b.name}
+                    onClick={() => {
+                      setBase(b);
+                      setSent(false);
+                      setErreur(false);
+                    }}
+                  >
+                    <span className="v-option-nom">{b.name}</span>
+                    {b.hint && <span className="v-option-detail">{b.hint}</span>}
+                    <span className="v-option-prix">{formatPrix(b.price)}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
 
-            <div className="step-label">
-              <span className="num">2</span> Choisissez votre sauce
-            </div>
-            <div className="hint">Vous pouvez combiner deux sauces.</div>
-            <div className="chip-row">
-              {SAUCES.map(s => {
-                const active = sauces.some(x => x.name === s.name);
-                return (
+            <fieldset>
+              <legend>
+                Votre sauce <small>deux au maximum, {formatPrix(SAUCES[0].price)} chacune</small>
+              </legend>
+              <div className="v-filtres v-filtres-replies">
+                {SAUCES.map(s => (
                   <button
                     key={s.name}
-                    className={`chip sauce${active ? ' active' : ''}`}
-                    aria-pressed={active}
-                    onClick={() => toggleSauce(s)}
+                    type="button"
+                    className="v-pastille"
+                    aria-pressed={sauces.some(x => x.name === s.name)}
+                    onClick={() => {
+                      toggleSauce(s);
+                      setSent(false);
+                    }}
                   >
                     {s.name}
-                    <span className="px">+{s.price}F</span>
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            </fieldset>
 
-            <div className="step-label">
-              <span className="num">3</span> Une observation ?
-            </div>
-            <div className="obs-field">
-              <label className="sr-only" htmlFor="obs">
-                Observation
-              </label>
+            <div className="v-champ">
+              <label htmlFor="obs">Une précision ?</label>
               <input
                 id="obs"
+                className="v-saisie"
                 type="text"
-                placeholder="ex : sans œuf, peu pimenté..."
+                placeholder="ex : sans œuf, peu pimenté…"
                 value={obs}
                 onChange={e => {
                   setObs(e.target.value);
@@ -121,72 +110,47 @@ export default function Composer() {
             </div>
           </div>
 
-          <div>
-            <div className="ticket">
-              <div className="ticket-head">
-                <div className="logo">
-                  la dose <span className="badge">228</span>
-                </div>
-                <div className="addr">
-                  {CONTACT.address} · {CONTACT.phone}
-                </div>
-              </div>
+          <div className="v-recap">
+            <h3>Votre commande</h3>
 
-              <div>
-                {vide ? (
-                  <div className="ticket-line empty">
-                    Aucune sélection pour l'instant
-                  </div>
-                ) : (
-                  <>
-                    {base && (
-                      <div className="ticket-line">
-                        <span>{base.name}</span>
-                        <span>{base.price} F</span>
-                      </div>
-                    )}
-                    {sauces.map(s => (
-                      <div className="ticket-line" key={s.name}>
-                        <span>+ Sauce {s.name}</span>
-                        <span>{s.price} F</span>
-                      </div>
-                    ))}
-                    {obs.trim() && (
-                      <div className="ticket-line note">
-                        <span>Note : {obs.trim()}</span>
-                        <span />
-                      </div>
-                    )}
-                  </>
+            {vide ? (
+              <p className="v-recap-vide">Choisissez un accompagnement pour commencer.</p>
+            ) : (
+              <ul>
+                {base && (
+                  <li>
+                    <span>{base.name}</span>
+                    <span>{formatPrix(base.price)}</span>
+                  </li>
                 )}
-              </div>
+                {sauces.map(s => (
+                  <li key={s.name}>
+                    <span>Sauce {s.name}</span>
+                    <span>{formatPrix(s.price)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {obs.trim() && <p className="v-recap-note">{obs.trim()}</p>}
 
-              <div className="ticket-total">
-                <span>Total estimé</span>
-                <span className="amt">{total.toLocaleString('fr-FR')} F</span>
-              </div>
-
-              <div className="ticket-foot">
-                <button className="btn btn-primary btn-block" onClick={handleSend}>
-                  Envoyer la demande sur WhatsApp
-                </button>
-                {sent && (
-                  <div className="ticket-toast">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 12l5 5L20 6" />
-                    </svg>
-                    Demande prête — confirmation finale par WhatsApp
-                  </div>
-                )}
-              </div>
+            <div className="v-recap-total">
+              <span>Total estimé</span>
+              <strong>{formatPrix(total)}</strong>
             </div>
+
+            {erreur && !base && (
+              <p className="v-message v-message-erreur" role="alert">
+                Choisissez d'abord un accompagnement.
+              </p>
+            )}
+            <button className="v-btn v-btn-plein v-btn-large" onClick={handleSend}>
+              Commander sur WhatsApp
+            </button>
+            {sent && (
+              <p className="v-message v-message-succes" role="status">
+                <Check aria-hidden="true" /> Demande prête, à confirmer sur WhatsApp.
+              </p>
+            )}
           </div>
         </div>
       </div>

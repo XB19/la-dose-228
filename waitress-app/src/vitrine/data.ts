@@ -36,6 +36,8 @@ export const SAUCES: Option[] = [
 
 export const MAX_SAUCES = 2;
 
+export const TYPES_EVENEMENT = ['Anniversaire', 'Baptême', 'Mariage', 'Entreprise', 'Autre'];
+
 // Les boissons ne figurent pas sur le site : la carte en ligne sert a donner
 // envie et a faire commander un plat. Seule l'app des serveuses les propose.
 export type Categorie = 'Tout' | 'Spaghettis' | 'Salades' | 'Sauces' | 'Grillades';

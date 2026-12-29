@@ -2,21 +2,20 @@ import { CONTACT } from '../data';
 
 export default function Footer() {
   return (
-    <footer id="contact">
-      <div className="wrap">
-        {/* Derniere accroche : arrive en bas de page, on doit pouvoir
-            commander sans remonter. */}
-        <div className="foot-cta">
+    <footer id="contact" className="v-pied">
+      <div className="v-wrap">
+        {/* Arrive en bas de page, on doit pouvoir commander sans remonter. */}
+        <div className="v-pied-appel">
           <div>
             <h2>Une faim de maison&nbsp;?</h2>
             <p>Appelez-nous, on prépare pendant que vous arrivez.</p>
           </div>
-          <div className="foot-cta-actions">
-            <a className="btn btn-primary" href={CONTACT.phoneHref}>
+          <div className="v-pied-actions">
+            <a className="v-btn v-btn-plein" href={CONTACT.phoneHref}>
               {CONTACT.phone}
             </a>
             <a
-              className="btn btn-outline-light"
+              className="v-btn v-btn-contour"
               href={`https://wa.me/${CONTACT.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -26,9 +25,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="foot-grid">
-          <div className="foot-brand">
-            <img className="foot-logo" src="/images/logo/logo-footer.png" alt="La Dose 228" />
+        <div className="v-pied-grille">
+          <div className="v-pied-marque">
+            <img src="/images/logo/logo-footer.png" alt="La Dose 228" />
             <p>
               Restaurant familial à Djidjolé, Lomé. Pâtes, sauces
               traditionnelles, grillades et spécialités du week-end, préparées
@@ -37,7 +36,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Restaurant</h4>
+            <h3>Restaurant</h3>
             <ul>
               <li>
                 <a href="#menu">La carte</a>
@@ -52,7 +51,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Infos pratiques</h4>
+            <h3>Infos pratiques</h3>
             <ul>
               <li>{CONTACT.address}</li>
               <li>{CONTACT.horaires}</li>
@@ -61,7 +60,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Contact</h4>
+            <h3>Contact</h3>
             <ul>
               <li>
                 <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
@@ -79,7 +78,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="foot-bottom">
+        <div className="v-pied-bas">
           <span>© {new Date().getFullYear()} La Dose 228 — Djidjolé, Lomé</span>
           <a href="/service">Espace serveuses</a>
         </div>
